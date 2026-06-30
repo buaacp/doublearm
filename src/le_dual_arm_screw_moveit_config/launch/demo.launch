@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="allow_trajectory_execution" default="false"/>
+  <arg name="fake_execution" default="true"/>
+  <arg name="moveit_manage_controllers" default="false"/>
+
+  <include file="$(find le_dual_arm_screw_moveit_config)/launch/move_group.launch">
+    <arg name="allow_trajectory_execution" value="$(arg allow_trajectory_execution)"/>
+    <arg name="fake_execution" value="$(arg fake_execution)"/>
+    <arg name="moveit_manage_controllers" value="$(arg moveit_manage_controllers)"/>
+  </include>
+
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" output="screen"/>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen"/>
+
+  <include if="$(arg rviz)" file="$(find le_dual_arm_screw_moveit_config)/launch/moveit_rviz.launch"/>
+</launch>

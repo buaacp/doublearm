@@ -1,0 +1,37 @@
+# ROS / Catkin / Colcon
+build/
+devel/
+install/
+log/
+
+# PX4 build and logs
+PX4-Autopilot/build/
+PX4-Autopilot/log/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ROS / PX4 recorded data
+*.bag
+*.ulg
+
+# Gazebo / simulator logs
+*.log
+
+# Media and large generated outputs
+*.mp4
+*.avi
+*.mkv
+
+# IDE
+.vscode/
+.idea/
+
+# Credentials and private files
+.env
+*.key
+*.pem

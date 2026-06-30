@@ -1,0 +1,436 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/screw_tool.xacro"/>
+  <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/nut_tool.xacro"/>
+
+  <xacro:macro name="simple_transmission" params="prefix joint interface">
+    <transmission name="${prefix}${joint}_trans">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${prefix}${joint}">
+        <hardwareInterface>${interface}</hardwareInterface>
+      </joint>
+      <actuator name="${prefix}${joint}_motor">
+        <mechanicalReduction>1</mechanicalReduction>
+        <hardwareInterface>${interface}</hardwareInterface>
+      </actuator>
+    </transmission>
+  </xacro:macro>
+
+  <xacro:macro name="arm_transmissions" params="prefix lock_shoulder_pan:=true control_mode:=legacy">
+    <xacro:unless value="${lock_shoulder_pan}">
+      <xacro:if value="${control_mode == 'legacy'}">
+        <xacro:simple_transmission prefix="${prefix}" joint="shoulder_pan_joint" interface="hardware_interface/VelocityJointInterface"/>
+      </xacro:if>
+      <xacro:if value="${control_mode == 'moveit_trajectory'}">
+        <xacro:simple_transmission prefix="${prefix}" joint="shoulder_pan_joint" interface="hardware_interface/PositionJointInterface"/>
+      </xacro:if>
+    </xacro:unless>
+    <xacro:if value="${control_mode == 'legacy'}">
+      <xacro:simple_transmission prefix="${prefix}" joint="shoulder_lift_joint" interface="hardware_interface/VelocityJointInterface"/>
+      <xacro:simple_transmission prefix="${prefix}" joint="elbow_joint" interface="hardware_interface/VelocityJointInterface"/>
+      <xacro:simple_transmission prefix="${prefix}" joint="wrist_1_joint" interface="hardware_interface/VelocityJointInterface"/>
+    </xacro:if>
+    <xacro:if value="${control_mode == 'moveit_trajectory'}">
+      <xacro:simple_transmission prefix="${prefix}" joint="shoulder_lift_joint" interface="hardware_interface/PositionJointInterface"/>
+      <xacro:simple_transmission prefix="${prefix}" joint="elbow_joint" interface="hardware_interface/PositionJointInterface"/>
+      <xacro:simple_transmission prefix="${prefix}" joint="wrist_1_joint" interface="hardware_interface/PositionJointInterface"/>
+    </xacro:if>
+    <xacro:simple_transmission prefix="${prefix}" joint="wrist_roll_joint" interface="hardware_interface/PositionJointInterface"/>
+    <xacro:simple_transmission prefix="${prefix}" joint="left_knuckle_joint" interface="hardware_interface/PositionJointInterface"/>
+  </xacro:macro>
+
+  <xacro:macro name="gazebo_contact" params="prefix link use_gazebo:=true">
+    <xacro:if value="${use_gazebo}">
+      <gazebo reference="${prefix}${link}">
+      <turnGravityOff>false</turnGravityOff>
+      <implicitSpringDamper>1</implicitSpringDamper>
+      <mu1>100000</mu1>
+      <mu2>100000</mu2>
+      <kp>100000000.0</kp>
+        <kd>1.0</kd>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+
+  <xacro:macro name="dual_le_arm" params="prefix robot_namespace held_object:=none lock_shoulder_pan:=true show_grasp_debug_axes:=false use_gazebo:=true held_object_collision:=false control_mode:=legacy">
+    <xacro:if value="${use_gazebo}">
+      <gazebo>
+        <plugin name="${prefix}gazebo_ros_control" filename="libgazebo_ros_control.so">
+        <robotNamespace>/${robot_namespace}</robotNamespace>
+        <robotParam>robot_description</robotParam>
+      </plugin>
+      <plugin name="${prefix}MimicJointPlugin_right_finger" filename="libroboticsgroup_gazebo_mimic_joint_plugin.so">
+        <joint>${prefix}left_knuckle_joint</joint>
+        <mimicJoint>${prefix}right_finger_joint</mimicJoint>
+      </plugin>
+      <plugin name="${prefix}MimicJointPlugin_right_inner_knuckle" filename="libroboticsgroup_gazebo_mimic_joint_plugin.so">
+        <joint>${prefix}left_knuckle_joint</joint>
+        <mimicJoint>${prefix}right_inner_knuckle_joint</mimicJoint>
+        <multiplier>-1</multiplier>
+        <offset>0.0</offset>
+      </plugin>
+      <plugin name="${prefix}MimicJointPlugin_left_finger" filename="libroboticsgroup_gazebo_mimic_joint_plugin.so">
+        <joint>${prefix}left_knuckle_joint</joint>
+        <mimicJoint>${prefix}left_finger_joint</mimicJoint>
+        <multiplier>-1</multiplier>
+        <offset>0.0</offset>
+      </plugin>
+      <plugin name="${prefix}MimicJointPlugin_left_inner_knuckle" filename="libroboticsgroup_gazebo_mimic_joint_plugin.so">
+        <joint>${prefix}left_knuckle_joint</joint>
+        <mimicJoint>${prefix}left_inner_knuckle_joint</mimicJoint>
+      </plugin>
+      <plugin name="${prefix}Mimic_right_knuckle" filename="libroboticsgroup_gazebo_mimic_joint_plugin.so">
+        <joint>${prefix}left_knuckle_joint</joint>
+        <mimicJoint>${prefix}right_knuckle_joint</mimicJoint>
+        <multiplier>-1</multiplier>
+        <offset>0.0</offset>
+      </plugin>
+      </gazebo>
+    </xacro:if>
+
+    <xacro:if value="${use_gazebo}">
+      <link name="${prefix}world"/>
+      <joint name="${prefix}world_fixed" type="fixed">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <parent link="${prefix}world"/>
+        <child link="${prefix}root_link"/>
+      </joint>
+    </xacro:if>
+    <link name="${prefix}root_link">
+      <visual>
+        <origin xyz="0 0 0.025" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.5 0.15 0.05"/>
+        </geometry>
+        <material name="${prefix}base_dark">
+          <color rgba="0.18 0.18 0.18 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.025" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.5 0.15 0.05"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="20.0"/>
+        <origin xyz="0 0 0.025"/>
+        <inertia ixx="0.0433" ixy="0" ixz="0" iyy="0.4183" iyz="0" izz="0.4417"/>
+      </inertial>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="root_link" use_gazebo="${use_gazebo}"/>
+
+    <xacro:if value="${use_gazebo}">
+      <joint name="${prefix}arm_base_joint" type="revolute">
+        <parent link="${prefix}root_link"/>
+        <child link="${prefix}arm_base_link"/>
+        <origin xyz="0.05 0 0.051" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="0" lower="0" effort="0" velocity="0"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${use_gazebo}">
+      <joint name="${prefix}arm_base_joint" type="fixed">
+        <parent link="${prefix}root_link"/>
+        <child link="${prefix}arm_base_link"/>
+        <origin xyz="0.05 0 0.051" rpy="0 0 0"/>
+      </joint>
+    </xacro:unless>
+    <link name="${prefix}arm_base_link">
+      <inertial>
+        <origin xyz="0.0285138471 2.45623555e-06 0.0257456033" rpy="0 0 0"/>
+        <mass value="0.040"/>
+        <inertia ixx="0.00010797697" ixy="0" ixz="0" iyy="0.00028973803" iyz="0" izz="0.00035178833"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/base_link.STL"/>
+        </geometry>
+        <material name="${prefix}arm_gray">
+          <color rgba="0.75294 0.75294 0.75294 1"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/base_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="arm_base_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}shoulder_link">
+      <inertial>
+        <origin xyz="-0.000718010026 -0.0016737437 0.0225021187" rpy="0 0 0"/>
+        <mass value="0.025"/>
+        <inertia ixx="1.8043354e-05" ixy="0" ixz="0" iyy="1.8043354e-05" iyz="0" izz="2.7270042e-05"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/shoulder_link.STL"/>
+        </geometry>
+        <material name="${prefix}arm_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/shoulder_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="shoulder_link" use_gazebo="${use_gazebo}"/>
+
+    <xacro:if value="${lock_shoulder_pan}">
+      <joint name="${prefix}shoulder_pan_joint" type="fixed">
+        <origin xyz="0.0005 0 0.0535" rpy="1.2297E-10 2.2825E-27 -3.4694E-17"/>
+        <parent link="${prefix}arm_base_link"/>
+        <child link="${prefix}shoulder_link"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${lock_shoulder_pan}">
+      <joint name="${prefix}shoulder_pan_joint" type="revolute">
+        <origin xyz="0.0005 0 0.0535" rpy="1.2297E-10 2.2825E-27 -3.4694E-17"/>
+        <parent link="${prefix}arm_base_link"/>
+        <child link="${prefix}shoulder_link"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="-1.57" upper="1.57" effort="1000" velocity="2"/>
+      </joint>
+    </xacro:unless>
+
+    <link name="${prefix}upper_arm_link">
+      <inertial>
+        <origin xyz="2.6921547e-08 -0.0239781073 0.0519722448" rpy="0 0 0"/>
+        <mass value="0.020"/>
+        <inertia ixx="3.3569333e-05" ixy="0" ixz="0" iyy="2.8690733e-05" iyz="0" izz="6.9619333e-06"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/upper_arm_link.STL"/>
+        </geometry>
+        <material name="${prefix}arm_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/upper_arm_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="upper_arm_link" use_gazebo="${use_gazebo}"/>
+
+    <joint name="${prefix}shoulder_lift_joint" type="revolute">
+      <origin xyz="-0.0105 0.0226 0.032" rpy="-5.7183E-11 0.785 0"/>
+      <parent link="${prefix}shoulder_link"/>
+      <child link="${prefix}upper_arm_link"/>
+      <axis xyz="0 -1 0"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2"/>
+    </joint>
+
+    <link name="${prefix}forearm_link">
+      <inertial>
+        <origin xyz="5.15376828e-08 0.00857883205 0.0227691724" rpy="0 0 0"/>
+        <mass value="0.025"/>
+        <inertia ixx="3.2558542e-05" ixy="0" ixz="0" iyy="2.6924604e-05" iyz="0" izz="8.2381042e-06"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/forearm_link.STL"/>
+        </geometry>
+        <material name="${prefix}arm_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/forearm_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="forearm_link" use_gazebo="${use_gazebo}"/>
+
+    <joint name="${prefix}elbow_joint" type="revolute">
+      <origin xyz="0 -0.0335 0.104" rpy="-1.6E-10 0.785 0"/>
+      <parent link="${prefix}upper_arm_link"/>
+      <child link="${prefix}forearm_link"/>
+      <axis xyz="0 -1 0"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2"/>
+    </joint>
+
+    <link name="${prefix}wrist_1_link">
+      <inertial>
+        <origin xyz="-0.0108637498 0.00922800407 0.0189041228" rpy="0 0 0"/>
+        <mass value="0.020"/>
+        <inertia ixx="1.4149133e-05" ixy="0" ixz="0" iyy="1.5146417e-05" iyz="0" izz="1.0645417e-05"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/wrist_1_link.STL"/>
+        </geometry>
+        <material name="${prefix}arm_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/arm/wrist_1_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="wrist_1_link" use_gazebo="${use_gazebo}"/>
+
+    <joint name="${prefix}wrist_1_joint" type="revolute">
+      <origin xyz="-0.0007415 0.0054 0.088419" rpy="5.3884E-11 0 0"/>
+      <parent link="${prefix}forearm_link"/>
+      <child link="${prefix}wrist_1_link"/>
+      <axis xyz="0 -1 0"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2"/>
+    </joint>
+
+    <link name="${prefix}wrist_roll_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.005"/>
+        <inertia ixx="3.3333333e-07" ixy="0" ixz="0" iyy="3.3333333e-07" iyz="0" izz="3.3333333e-07"/>
+      </inertial>
+    </link>
+    <joint name="${prefix}wrist_roll_joint" type="continuous">
+      <origin xyz="0 0.009 0.059" rpy="0 0 0"/>
+      <parent link="${prefix}wrist_1_link"/>
+      <child link="${prefix}wrist_roll_link"/>
+      <axis xyz="0 0 1"/>
+      <limit effort="1000" velocity="2"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="wrist_roll_link" use_gazebo="${use_gazebo}"/>
+
+    <xacro:if value="${use_gazebo}">
+      <joint name="${prefix}wrist_2_joint" type="revolute">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <parent link="${prefix}wrist_roll_link"/>
+        <child link="${prefix}gripper_base_link"/>
+        <axis xyz="0 0 1"/>
+        <limit upper="0" lower="0" effort="0" velocity="0"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${use_gazebo}">
+      <joint name="${prefix}wrist_2_joint" type="fixed">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <parent link="${prefix}wrist_roll_link"/>
+        <child link="${prefix}gripper_base_link"/>
+      </joint>
+    </xacro:unless>
+    <link name="${prefix}gripper_base_link">
+      <inertial>
+        <origin xyz="-0.0160337787 0.00241649503 0.0306321394" rpy="0 0 0"/>
+        <mass value="0.025"/>
+        <inertia ixx="1.3090854e-05" ixy="0" ixz="0" iyy="1.2815854e-05" iyz="0" izz="1.2605667e-05"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/base_link.STL"/>
+        </geometry>
+        <material name="${prefix}gripper_gray">
+          <color rgba="0.75294 0.75294 0.75294 1"/>
+        </material>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/base_link.STL"/>
+        </geometry>
+      </collision>
+    </link>
+    <xacro:gazebo_contact prefix="${prefix}" link="gripper_base_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}left_knuckle_link">
+      <inertial><origin xyz="0.000421051573 0.00809916161 0.000926091038" rpy="0 0 0"/><mass value="0.004"/><inertia ixx="9.2960333e-07" ixy="0" ixz="0" iyy="3.6861667e-07" iyz="0" izz="1.0725133e-06"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_knuckle_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_knuckle_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}left_knuckle_joint" type="revolute">
+      <origin xyz="0.0045 -0.014 0.0325" rpy="1.5708 -0.59692 1.5708"/>
+      <parent link="${prefix}gripper_base_link"/>
+      <child link="${prefix}left_knuckle_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="left_knuckle_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}right_knuckle_link">
+      <inertial><origin xyz="0.00045617043 0.00798452677 0.00202399846" rpy="0 0 0"/><mass value="0.004"/><inertia ixx="9.2630667e-07" ixy="0" ixz="0" iyy="3.7232333e-07" iyz="0" izz="1.0729233e-06"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_knuckle_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_knuckle_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}right_knuckle_joint" type="revolute">
+      <origin xyz="0.0075 0.014 0.0325" rpy="1.5708 -0.69513 -1.5708"/>
+      <parent link="${prefix}gripper_base_link"/>
+      <child link="${prefix}right_knuckle_link"/>
+      <axis xyz="0 0 -1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+      <mimic joint="${prefix}left_knuckle_joint" multiplier="-1"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="right_knuckle_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}left_inner_knuckle_link">
+      <inertial><origin xyz="-0.0137981593 -1.28433723e-08 -0.00919600902" rpy="0 0 0"/><mass value="0.003"/><inertia ixx="1.015525e-07" ixy="0" ixz="0" iyy="4.133025e-07" iyz="0" izz="3.3625e-07"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_inner_knuckle_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_inner_knuckle_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}left_inner_knuckle_joint" type="revolute">
+      <origin xyz="0.0099 -0.005 0.051474" rpy="1.5708 0.97387 1.5708"/>
+      <parent link="${prefix}gripper_base_link"/>
+      <child link="${prefix}left_inner_knuckle_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+      <mimic joint="${prefix}left_knuckle_joint" multiplier="1"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="left_inner_knuckle_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}left_finger_link">
+      <inertial><origin xyz="-0.00384137471 0.00276615325 -5.59754694e-05" rpy="0 0 0"/><mass value="0.004"/><inertia ixx="1.2673067e-06" ixy="0" ixz="0" iyy="1.8861667e-07" iyz="0" izz="1.3534167e-06"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_finger_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/left_finger_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}left_finger_joint" type="revolute">
+      <origin xyz="-0.029 0 -0.0084" rpy="9.0533E-10 -1.7902E-09 0.53096"/>
+      <parent link="${prefix}left_inner_knuckle_link"/>
+      <child link="${prefix}left_finger_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+      <mimic joint="${prefix}left_knuckle_joint" multiplier="-1"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="left_finger_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}right_inner_knuckle_link">
+      <inertial><origin xyz="-0.0137981396 -9.93510274e-09 0.00692399059" rpy="0 0 0"/><mass value="0.003"/><inertia ixx="1.015525e-07" ixy="0" ixz="0" iyy="4.133025e-07" iyz="0" izz="3.3625e-07"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_inner_knuckle_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_inner_knuckle_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}right_inner_knuckle_joint" type="revolute">
+      <origin xyz="-0.00622 0.005 0.051474" rpy="-1.5708 0.87566 -1.5708"/>
+      <parent link="${prefix}gripper_base_link"/>
+      <child link="${prefix}right_inner_knuckle_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+      <mimic joint="${prefix}left_knuckle_joint" multiplier="-1"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="right_inner_knuckle_link" use_gazebo="${use_gazebo}"/>
+
+    <link name="${prefix}right_finger_link">
+      <inertial><origin xyz="-0.00384137179 0.00276615585 0.0030559755" rpy="0 0 0"/><mass value="0.004"/><inertia ixx="1.2673067e-06" ixy="0" ixz="0" iyy="1.8861667e-07" iyz="0" izz="1.3534167e-06"/></inertial>
+      <visual><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_finger_link.STL"/></geometry><material name="${prefix}gripper_gray"/></visual>
+      <collision><geometry><mesh filename="package://le_dual_arm_screw_sim/meshes/gripper/right_finger_link.STL"/></geometry></collision>
+    </link>
+    <joint name="${prefix}right_finger_joint" type="revolute">
+      <origin xyz="-0.029 0 0.01072" rpy="-3.1416 1.7902E-09 -0.43275"/>
+      <parent link="${prefix}right_inner_knuckle_link"/>
+      <child link="${prefix}right_finger_link"/>
+      <axis xyz="0 0 -1"/>
+      <limit lower="-1.57" upper="1.57" effort="1000" velocity="2.0"/>
+      <mimic joint="${prefix}left_knuckle_joint" multiplier="1"/>
+    </joint>
+    <xacro:gazebo_contact prefix="${prefix}" link="right_finger_link" use_gazebo="${use_gazebo}"/>
+
+    <xacro:if value="${held_object == 'screw'}">
+      <xacro:screw_tool prefix="${prefix}" parent="${prefix}gripper_base_link" show_debug_axes="${show_grasp_debug_axes}" use_gazebo="${use_gazebo}" include_collision="${held_object_collision}"/>
+    </xacro:if>
+    <xacro:if value="${held_object == 'nut'}">
+      <xacro:nut_tool prefix="${prefix}" parent="${prefix}gripper_base_link" show_debug_axes="${show_grasp_debug_axes}" use_gazebo="${use_gazebo}" include_collision="${held_object_collision}"/>
+    </xacro:if>
+
+    <xacro:if value="${use_gazebo}">
+      <xacro:arm_transmissions prefix="${prefix}" lock_shoulder_pan="${lock_shoulder_pan}" control_mode="${control_mode}"/>
+    </xacro:if>
+  </xacro:macro>
+</robot>

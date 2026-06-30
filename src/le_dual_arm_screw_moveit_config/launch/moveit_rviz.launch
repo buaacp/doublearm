@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="rviz_config" default="$(find le_dual_arm_screw_moveit_config)/rviz/moveit.rviz"/>
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rviz_config)" output="screen"/>
+</launch>

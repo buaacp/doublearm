@@ -1,0 +1,28 @@
+<launch>
+  <arg name="mode" default="solve_pre_dock"/>
+  <arg name="trajectory_file" default="/tmp/analytic_axis_10cm_to_4cm.yaml"/>
+  <arg name="allow_execute" default="false"/>
+  <arg name="left_target_override" default="false"/>
+  <arg name="left_target_override_world" default="[0.0, 0.0, 0.0]"/>
+  <arg name="right_target_override" default="false"/>
+  <arg name="right_target_override_world" default="[0.0, 0.0, 0.0]"/>
+  <arg name="right_hold_current" default="false"/>
+
+  <rosparam command="load" ns="analytic_dual_docking"
+            file="$(find le_dual_arm_screw_control)/config/analytic_docking.yaml"/>
+
+  <node name="analytic_dual_docking"
+        pkg="le_dual_arm_screw_control"
+        type="analytic_dual_docking"
+        output="screen">
+    <env name="LD_LIBRARY_PATH" value="$(find le_dual_arm_screw_control)/lib:$(optenv LD_LIBRARY_PATH)"/>
+    <param name="mode" value="$(arg mode)"/>
+    <param name="trajectory_file" value="$(arg trajectory_file)"/>
+    <param name="allow_execute" value="$(arg allow_execute)"/>
+    <param name="left_target_override" value="$(arg left_target_override)"/>
+    <rosparam param="left_target_override_world" subst_value="true">$(arg left_target_override_world)</rosparam>
+    <param name="right_target_override" value="$(arg right_target_override)"/>
+    <rosparam param="right_target_override_world" subst_value="true">$(arg right_target_override_world)</rosparam>
+    <param name="right_hold_current" value="$(arg right_hold_current)"/>
+  </node>
+</launch>

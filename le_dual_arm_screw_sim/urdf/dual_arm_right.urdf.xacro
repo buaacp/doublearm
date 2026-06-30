@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<robot name="right_arm" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="held_object" default="none"/>
+  <xacro:arg name="show_grasp_debug_axes" default="false"/>
+  <xacro:arg name="control_mode" default="legacy"/>
+  <xacro:arg name="lock_shoulder_pan" default="true"/>
+  <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/dual_arm_common.xacro"/>
+  <xacro:dual_le_arm prefix="right_" robot_namespace="right_arm" held_object="$(arg held_object)" lock_shoulder_pan="$(arg lock_shoulder_pan)" show_grasp_debug_axes="$(arg show_grasp_debug_axes)" use_gazebo="true" held_object_collision="false" control_mode="$(arg control_mode)"/>
+</robot>

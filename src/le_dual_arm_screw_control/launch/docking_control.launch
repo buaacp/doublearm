@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="auto_search" default="true"/>
+  <arg name="auto_execute" default="false"/>
+  <arg name="auto_plan" default="true"/>
+  <arg name="pre_align_distance" default="0.03"/>
+
+  <include file="$(find le_dual_arm_screw_moveit_config)/launch/gazebo_moveit_held.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="paused" value="false"/>
+    <arg name="allow_trajectory_execution" value="true"/>
+  </include>
+
+  <rosparam command="load" ns="geometric_docking_target_generator"
+            file="$(find le_dual_arm_screw_control)/config/geometric_docking.yaml"/>
+  <rosparam command="load" ns="plan_geometric_candidates"
+            file="$(find le_dual_arm_screw_control)/config/geometric_docking.yaml"/>
+
+  <node name="geometric_docking_target_generator"
+        pkg="le_dual_arm_screw_control"
+        type="geometric_docking_target_generator"
+        output="screen">
+    <param name="auto_generate" value="$(arg auto_search)"/>
+    <param name="pre_align_distance" value="$(arg pre_align_distance)"/>
+  </node>
+
+  <node name="plan_geometric_candidates" pkg="le_dual_arm_screw_control" type="plan_geometric_candidates" output="screen">
+    <param name="auto_plan" value="$(arg auto_plan)"/>
+    <param name="auto_execute" value="$(arg auto_execute)"/>
+  </node>
+
+  <node name="bimanual_preinsert_servo" pkg="le_dual_arm_screw_control" type="bimanual_preinsert_servo" output="screen">
+    <param name="control_rate" value="20.0"/>
+    <param name="command_horizon" value="0.15"/>
+    <param name="d_stop" value="0.01"/>
+    <param name="approach_speed" value="0.002"/>
+    <param name="max_joint_velocity" value="0.05"/>
+  </node>
+</launch>

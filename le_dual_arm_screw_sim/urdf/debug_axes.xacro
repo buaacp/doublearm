@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="debug_axes_visuals" params="enabled prefix length:=0.03 radius:=0.0015">
+    <xacro:if value="${enabled}">
+      <visual name="debug_x_axis">
+        <origin xyz="${length / 2.0} 0 0" rpy="0 1.57079632679 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="${prefix}_debug_x_red">
+          <color rgba="1 0 0 1"/>
+        </material>
+      </visual>
+      <visual name="debug_y_axis">
+        <origin xyz="0 ${length / 2.0} 0" rpy="-1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="${prefix}_debug_y_green">
+          <color rgba="0 1 0 1"/>
+        </material>
+      </visual>
+      <visual name="debug_z_axis">
+        <origin xyz="0 0 ${length / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${radius}" length="${length}"/>
+        </geometry>
+        <material name="${prefix}_debug_z_blue">
+          <color rgba="0 0.2 1 1"/>
+        </material>
+      </visual>
+    </xacro:if>
+  </xacro:macro>
+</robot>

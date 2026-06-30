@@ -1,0 +1,7 @@
+bool use_current_axis
+geometry_msgs/Vector3 axis_hint_world
+float64 pre_align_distance
+---
+bool success
+string reason
+le_dual_arm_screw_control/DockingTargetCandidate[] candidates

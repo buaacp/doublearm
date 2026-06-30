@@ -1,0 +1,29 @@
+controller_list:
+  - name: fake_left_arm_controller
+    type: interpolate
+    joints:
+      - left_shoulder_lift_joint
+      - left_elbow_joint
+      - left_wrist_1_joint
+      - left_wrist_roll_joint
+  - name: fake_right_arm_controller
+    type: interpolate
+    joints:
+      - right_shoulder_lift_joint
+      - right_elbow_joint
+      - right_wrist_1_joint
+      - right_wrist_roll_joint
+  - name: fake_dual_arm_controller
+    type: interpolate
+    joints:
+      - left_shoulder_lift_joint
+      - left_elbow_joint
+      - left_wrist_1_joint
+      - left_wrist_roll_joint
+      - right_shoulder_lift_joint
+      - right_elbow_joint
+      - right_wrist_1_joint
+      - right_wrist_roll_joint
+initial:
+  - group: dual_arm
+    pose: home

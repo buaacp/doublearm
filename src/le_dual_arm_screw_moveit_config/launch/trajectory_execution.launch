@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="fake_execution" default="true"/>
+  <arg name="moveit_manage_controllers" default="false"/>
+
+  <group if="$(arg fake_execution)">
+    <param name="move_group/moveit_controller_manager"
+           value="moveit_fake_controller_manager/MoveItFakeControllerManager"/>
+    <rosparam ns="move_group" file="$(find le_dual_arm_screw_moveit_config)/config/fake_controllers.yaml"/>
+  </group>
+
+  <group unless="$(arg fake_execution)">
+    <param name="move_group/moveit_controller_manager"
+           value="moveit_simple_controller_manager/MoveItSimpleControllerManager"/>
+    <param name="move_group/moveit_manage_controllers" value="$(arg moveit_manage_controllers)"/>
+    <rosparam ns="move_group" file="$(find le_dual_arm_screw_moveit_config)/config/moveit_controllers.yaml"/>
+  </group>
+</launch>

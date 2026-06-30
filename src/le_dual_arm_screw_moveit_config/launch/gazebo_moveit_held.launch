@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="paused" default="false"/>
+  <arg name="show_grasp_debug_axes" default="false"/>
+  <arg name="allow_trajectory_execution" default="true"/>
+
+  <include file="$(find le_dual_arm_screw_sim)/launch/dual_arm_common.launch">
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="left_held_object" value="screw"/>
+    <arg name="right_held_object" value="nut"/>
+    <arg name="spawn_ground_objects" value="false"/>
+    <arg name="show_grasp_debug_axes" value="$(arg show_grasp_debug_axes)"/>
+    <arg name="control_mode" value="moveit_trajectory"/>
+    <arg name="lock_shoulder_pan" value="false"/>
+    <arg name="start_per_arm_robot_state_publishers" value="false"/>
+  </include>
+
+  <param name="robot_description"
+         command="$(find xacro)/xacro --inorder '$(find le_dual_arm_screw_sim)/urdf/dual_arm_moveit.urdf.xacro'"/>
+
+  <node name="dual_joint_state_aggregator"
+        pkg="le_dual_arm_screw_moveit_config"
+        type="dual_joint_state_aggregator.py"
+        output="screen"/>
+
+  <node name="robot_state_publisher"
+        pkg="robot_state_publisher"
+        type="robot_state_publisher"
+        output="screen">
+    <param name="publish_frequency" type="double" value="50.0"/>
+  </node>
+
+  <include file="$(find le_dual_arm_screw_moveit_config)/launch/move_group.launch">
+    <arg name="allow_trajectory_execution" value="$(arg allow_trajectory_execution)"/>
+    <arg name="fake_execution" value="false"/>
+    <arg name="moveit_manage_controllers" value="false"/>
+  </include>
+
+  <include if="$(arg rviz)" file="$(find le_dual_arm_screw_moveit_config)/launch/moveit_rviz.launch"/>
+</launch>

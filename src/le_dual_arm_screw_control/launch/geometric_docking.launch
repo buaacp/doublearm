@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="start_environment" default="true"/>
+  <arg name="auto_generate" default="false"/>
+  <arg name="auto_plan" default="false"/>
+  <arg name="auto_execute" default="false"/>
+  <arg name="planning_time" default="10.0"/>
+  <arg name="planning_attempts" default="10"/>
+  <arg name="free_roll_fallback_samples" default="8"/>
+
+  <include if="$(arg start_environment)" file="$(find le_dual_arm_screw_moveit_config)/launch/gazebo_moveit_held.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="paused" value="false"/>
+    <arg name="allow_trajectory_execution" value="true"/>
+  </include>
+
+  <rosparam command="load" ns="geometric_docking_target_generator"
+            file="$(find le_dual_arm_screw_control)/config/geometric_docking.yaml"/>
+  <rosparam command="load" ns="plan_geometric_candidates"
+            file="$(find le_dual_arm_screw_control)/config/geometric_docking.yaml"/>
+
+  <node name="geometric_docking_target_generator"
+        pkg="le_dual_arm_screw_control"
+        type="geometric_docking_target_generator"
+        output="screen">
+    <param name="auto_generate" value="$(arg auto_generate)"/>
+  </node>
+
+  <node name="plan_geometric_candidates"
+        pkg="le_dual_arm_screw_control"
+        type="plan_geometric_candidates"
+        output="screen">
+    <param name="auto_plan" value="$(arg auto_plan)"/>
+    <param name="auto_execute" value="$(arg auto_execute)"/>
+    <param name="planning_time" value="$(arg planning_time)"/>
+    <param name="planning_attempts" value="$(arg planning_attempts)"/>
+    <param name="free_roll_fallback_samples" value="$(arg free_roll_fallback_samples)"/>
+  </node>
+</launch>

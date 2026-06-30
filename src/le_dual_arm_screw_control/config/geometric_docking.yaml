@@ -1,0 +1,46 @@
+planning_frame: world
+
+target_mode: fixed_interaction_point
+
+fixed_interaction_point_world: [0.0505, 0.0, 0.2545]
+fixed_insert_axis_world: [0.0, 1.0, 0.0]
+pre_docking_gap: 0.03
+
+left_tool_x_sign: 1.0
+right_tool_x_sign: 1.0
+
+left_task_link: left_screw_tip_frame
+right_task_link: right_nut_entry_frame
+
+left_pan_joint: left_shoulder_pan_joint
+right_pan_joint: right_shoulder_pan_joint
+
+radius_mode: current_state
+left_radius_scale: 1.0
+right_radius_scale: 1.0
+
+left_comfort_radius: 0.0
+right_comfort_radius: 0.0
+
+axis_source: current_right_nut_x
+screw_x_sign: 1.0
+nut_x_sign: 1.0
+
+pre_align_distance: 0.03
+position_tolerance: 0.003
+axis_tolerance_rad: 0.0523598776
+free_roll_tolerance_rad: 3.141592653589793
+
+plane_fallback_up: [0.0, 0.0, 1.0]
+candidate_merge_epsilon: 0.001
+
+planner_id: RRTConnectkConfigDefault
+planning_time: 10.0
+planning_attempts: 10
+velocity_scaling: 0.05
+acceleration_scaling: 0.05
+
+free_roll_fallback_samples: 8
+
+w_time: 1.0
+w_motion: 0.2

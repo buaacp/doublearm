@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<robot name="le_dual_arm_screw" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/dual_arm_common.xacro"/>
+
+  <link name="world"/>
+
+  <xacro:dual_le_arm
+    prefix="left_"
+    robot_namespace="left_arm"
+    held_object="none"
+    lock_shoulder_pan="false"
+    show_grasp_debug_axes="false"
+    use_gazebo="false"
+    held_object_collision="true"/>
+
+  <xacro:dual_le_arm
+    prefix="right_"
+    robot_namespace="right_arm"
+    held_object="none"
+    lock_shoulder_pan="false"
+    show_grasp_debug_axes="false"
+    use_gazebo="false"
+    held_object_collision="true"/>
+
+  <joint name="world_to_left_base" type="fixed">
+    <parent link="world"/>
+    <child link="left_root_link"/>
+    <origin xyz="0 -0.25 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="world_to_right_base" type="fixed">
+    <parent link="world"/>
+    <child link="right_root_link"/>
+    <origin xyz="0 0.25 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="left_grasp_center"/>
+  <joint name="left_grasp_center_joint" type="fixed">
+    <parent link="left_gripper_base_link"/>
+    <child link="left_grasp_center"/>
+    <origin xyz="0.0007 0.0011 0.0803" rpy="0 -1.57079632679 0"/>
+  </joint>
+
+  <link name="left_screw_tip_frame"/>
+  <joint name="left_screw_tip_frame_joint" type="fixed">
+    <parent link="left_grasp_center"/>
+    <child link="left_screw_tip_frame"/>
+    <origin xyz="0.054 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="right_grasp_center"/>
+  <joint name="right_grasp_center_joint" type="fixed">
+    <parent link="right_gripper_base_link"/>
+    <child link="right_grasp_center"/>
+    <origin xyz="0.0007 0.0011 0.0803" rpy="0 -1.57079632679 0"/>
+  </joint>
+
+  <link name="right_nut_entry_frame"/>
+  <joint name="right_nut_entry_frame_joint" type="fixed">
+    <parent link="right_grasp_center"/>
+    <child link="right_nut_entry_frame"/>
+    <origin xyz="0.0064 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>
