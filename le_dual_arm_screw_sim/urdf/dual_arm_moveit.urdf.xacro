@@ -1,6 +1,8 @@
 <?xml version="1.0"?>
 <robot name="le_dual_arm_screw" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/dual_arm_common.xacro"/>
+  <xacro:arg name="left_base_x" default="-0.045899999976"/>
+  <xacro:arg name="right_base_x" default="-0.055100000024"/>
 
   <link name="world"/>
 
@@ -25,13 +27,13 @@
   <joint name="world_to_left_base" type="fixed">
     <parent link="world"/>
     <child link="left_root_link"/>
-    <origin xyz="0 -0.25 0" rpy="0 0 0"/>
+    <origin xyz="$(arg left_base_x) -0.25 0" rpy="0 0 0"/>
   </joint>
 
   <joint name="world_to_right_base" type="fixed">
     <parent link="world"/>
     <child link="right_root_link"/>
-    <origin xyz="0 0.25 0" rpy="0 0 0"/>
+    <origin xyz="$(arg right_base_x) 0.25 0" rpy="0 0 0"/>
   </joint>
 
   <link name="left_grasp_center"/>

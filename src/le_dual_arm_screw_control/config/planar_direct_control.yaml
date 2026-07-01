@@ -1,0 +1,72 @@
+world_frame: world
+
+center_C_world: [0.046, 0.0, 0.24]
+grasp_axis_world: [0.0, 1.0, 0.0]
+grasp_spacing_m: 0.112432721492
+
+control_rate_hz: 50.0
+pregrasp_duration_sec: 10.0
+stream_horizon_sec: 0.12
+
+arrival_position_tolerance_rad: 0.03
+arrival_velocity_tolerance_rad: 0.03
+arrival_stable_time_sec: 1.0
+arrival_timeout_sec: 8.0
+
+position_kp: 2.0
+orientation_kp: 2.0
+
+left:
+  grasp_center_link: left_grasp_center
+  shoulder_pan_rad: 1.5707963267948966
+  wrist_roll_rad: 0.0
+  phi_star_rad: -0.785
+  elbow_branch: down
+
+  plane_origin_world: [-0.017999999976, -0.260500000003935, 0.136499999998709]
+  plane_ex_world: [-5.71829576211636e-11, 0.706825181018379, 0.707388269254118]
+  plane_ey_world: [-6.78571675995649e-17, -0.707388269254118, 0.706825181018379]
+
+  l1_m: 0.104
+  l2_m: 0.0884221091305631
+  l3_m: 0.058999999999045
+
+  b1_rad: 6.67201336914157e-17
+  b2_rad: -0.776613990003399
+  b3_rad: -0.00838600999660077
+
+  s1: 1.0
+  s2: 1.0
+  s3: 1.0
+
+  grasp_center_offset_from_roll_pivot: [-0.00110000000560642, 0.0803005319681237, -0.000636054733499619]
+
+right:
+  grasp_center_link: right_grasp_center
+  shoulder_pan_rad: -1.5707963267948966
+  wrist_roll_rad: 0.0
+  phi_star_rad: -0.785
+  elbow_branch: down
+
+  plane_origin_world: [0.017999999976, 0.260499999996065, 0.136500000001291]
+  plane_ex_world: [5.71830243412973e-11, -0.706825181192353, 0.707388269080281]
+  plane_ey_world: [-1.87729103660105e-17, 0.707388269080281, 0.706825181192353]
+
+  l1_m: 0.104
+  l2_m: 0.0884221091305631
+  l3_m: 0.058999999999045
+
+  b1_rad: 0.0
+  b2_rad: -0.776613990003399
+  b3_rad: -0.00838600999660088
+
+  s1: 1.0
+  s2: 1.0
+  s3: 1.0
+
+  grasp_center_offset_from_roll_pivot: [0.00110000000560643, -0.0803005319679673, -0.000636054753248738]
+
+left_controller_action: /left_arm/arm_trajectory_controller/follow_joint_trajectory
+right_controller_action: /right_arm/arm_trajectory_controller/follow_joint_trajectory
+left_command_topic: /left_arm/arm_trajectory_controller/command
+right_command_topic: /right_arm/arm_trajectory_controller/command

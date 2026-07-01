@@ -1,8 +1,0 @@
-uint32 candidate_id
-string branch
-geometry_msgs/PoseStamped left_screw_target
-geometry_msgs/PoseStamped right_nut_target
-geometry_msgs/Vector3 insertion_axis_world
-float64 pre_align_distance
-float64 left_sphere_residual
-float64 right_sphere_residual

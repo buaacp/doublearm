@@ -1,5 +1,0 @@
----
-bool success
-string reason
-geometry_msgs/PoseStamped left_current_pose
-geometry_msgs/PoseStamped right_current_pose

@@ -13,11 +13,11 @@ arm_trajectory_controller:
   constraints:
     goal_time: 2.0
     stopped_velocity_tolerance: 0.05
-    left_shoulder_pan_joint: {trajectory: 0.20, goal: 0.10}
-    left_shoulder_lift_joint: {trajectory: 0.20, goal: 0.10}
-    left_elbow_joint: {trajectory: 0.20, goal: 0.10}
-    left_wrist_1_joint: {trajectory: 0.20, goal: 0.10}
-    left_wrist_roll_joint: {trajectory: 0.20, goal: 0.10}
+    left_shoulder_pan_joint: {trajectory: 0.60, goal: 0.10}
+    left_shoulder_lift_joint: {trajectory: 0.60, goal: 0.10}
+    left_elbow_joint: {trajectory: 0.60, goal: 0.10}
+    left_wrist_1_joint: {trajectory: 0.60, goal: 0.10}
+    left_wrist_roll_joint: {trajectory: 0.60, goal: 0.10}
   state_publish_rate: 50
   action_monitor_rate: 20
   stop_trajectory_duration: 0.2

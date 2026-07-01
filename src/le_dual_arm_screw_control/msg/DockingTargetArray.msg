@@ -1,2 +1,0 @@
-std_msgs/Header header
-le_dual_arm_screw_control/DockingTargetCandidate[] candidates

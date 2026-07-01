@@ -1,7 +1,0 @@
-string state
-float64 position_error
-float64 axis_angle_error_deg
-float64 current_distance
-float64 control_loop_ms
-bool collision_ok
-string message
