@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find le_dual_arm_screw_sim)/urdf/debug_axes.xacro"/>
+
+  <xacro:macro name="screw_tool" params="prefix parent show_debug_axes:=false use_gazebo:=true include_collision:=false">
+    <link name="${prefix}grasp_center">
+      <xacro:debug_axes_visuals enabled="${show_debug_axes}" prefix="${prefix}grasp_center" length="0.03"/>
+      <inertial>
+        <mass value="0.0001"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}grasp_center_joint" type="fixed">
+      <origin xyz="0.0007 0.0011 0.0803" rpy="0 -1.57079632679 0"/>
+      <parent link="${parent}"/>
+      <child link="${prefix}grasp_center"/>
+    </joint>
+
+    <link name="${prefix}screw_head_center">
+      <xacro:debug_axes_visuals enabled="${show_debug_axes}" prefix="${prefix}screw_head_center" length="0.03"/>
+      <inertial>
+        <mass value="0.002"/>
+        <origin xyz="0.020 0 0" rpy="0 0 0"/>
+        <inertia ixx="1.0e-7" ixy="0" ixz="0" iyy="8.0e-7" iyz="0" izz="8.0e-7"/>
+      </inertial>
+      <visual name="head">
+        <origin xyz="0 0 0" rpy="0 1.57079632679 0"/>
+        <geometry>
+          <cylinder radius="0.010" length="0.012"/>
+        </geometry>
+        <material name="${prefix}screw_head_silver">
+          <color rgba="0.95 0.95 0.98 1"/>
+        </material>
+      </visual>
+      <visual name="shaft">
+        <origin xyz="0.026 0 0" rpy="0 1.57079632679 0"/>
+        <geometry>
+          <cylinder radius="0.005" length="0.040"/>
+        </geometry>
+        <material name="${prefix}screw_shaft_silver">
+          <color rgba="0.82 0.82 0.86 1"/>
+        </material>
+      </visual>
+      <visual name="tip">
+        <origin xyz="0.050 0 0" rpy="0 1.57079632679 0"/>
+        <geometry>
+          <mesh filename="package://le_dual_arm_screw_sim/models/screw/meshes/screw_tip_z.obj"/>
+        </geometry>
+        <material name="${prefix}screw_tip_silver">
+          <color rgba="0.92 0.92 0.96 1"/>
+        </material>
+      </visual>
+      <xacro:if value="${include_collision}">
+        <collision name="screw_collision">
+          <origin xyz="0.024 0 0" rpy="0 1.57079632679 0"/>
+          <geometry>
+            <cylinder radius="0.008" length="0.060"/>
+          </geometry>
+        </collision>
+      </xacro:if>
+    </link>
+
+    <joint name="${prefix}screw_mount_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${prefix}grasp_center"/>
+      <child link="${prefix}screw_head_center"/>
+    </joint>
+
+    <link name="${prefix}screw_tip_frame">
+      <xacro:debug_axes_visuals enabled="${show_debug_axes}" prefix="${prefix}screw_tip_frame" length="0.03"/>
+      <inertial>
+        <mass value="0.0001"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+      </inertial>
+    </link>
+    <joint name="${prefix}screw_tip_joint" type="fixed">
+      <origin xyz="0.054 0 0" rpy="0 0 0"/>
+      <parent link="${prefix}screw_head_center"/>
+      <child link="${prefix}screw_tip_frame"/>
+    </joint>
+    <xacro:if value="${use_gazebo}">
+      <gazebo reference="${prefix}screw_head_center">
+        <gravity>false</gravity>
+        <selfCollide>false</selfCollide>
+        <mu1>0.8</mu1>
+        <mu2>0.8</mu2>
+        <kp>1000000.0</kp>
+        <kd>1.0</kd>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

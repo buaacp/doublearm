@@ -1,0 +1,282 @@
+<?xml version="1.0"?>
+<robot name="le_dual_arm_screw">
+  <group name="left_arm">
+    <chain base_link="left_root_link" tip_link="left_screw_tip_frame"/>
+  </group>
+
+  <group name="right_arm">
+    <chain base_link="right_root_link" tip_link="right_nut_entry_frame"/>
+  </group>
+
+  <group name="dual_arm">
+    <group name="left_arm"/>
+    <group name="right_arm"/>
+  </group>
+
+  <group_state name="home" group="dual_arm">
+    <joint name="left_shoulder_pan_joint" value="0"/>
+    <joint name="left_shoulder_lift_joint" value="0"/>
+    <joint name="left_elbow_joint" value="0"/>
+    <joint name="left_wrist_1_joint" value="0"/>
+    <joint name="left_wrist_roll_joint" value="0"/>
+    <joint name="right_shoulder_pan_joint" value="0"/>
+    <joint name="right_shoulder_lift_joint" value="0"/>
+    <joint name="right_elbow_joint" value="0"/>
+    <joint name="right_wrist_1_joint" value="0"/>
+    <joint name="right_wrist_roll_joint" value="0"/>
+  </group_state>
+
+  <group_state name="ready" group="dual_arm">
+    <joint name="left_shoulder_pan_joint" value="0.20"/>
+    <joint name="left_shoulder_lift_joint" value="0.25"/>
+    <joint name="left_elbow_joint" value="-0.35"/>
+    <joint name="left_wrist_1_joint" value="0.20"/>
+    <joint name="left_wrist_roll_joint" value="0"/>
+    <joint name="right_shoulder_pan_joint" value="-0.20"/>
+    <joint name="right_shoulder_lift_joint" value="0.25"/>
+    <joint name="right_elbow_joint" value="-0.35"/>
+    <joint name="right_wrist_1_joint" value="0.20"/>
+    <joint name="right_wrist_roll_joint" value="0"/>
+  </group_state>
+
+  <disable_collisions link1="left_arm_base_link" link2="left_forearm_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_grasp_center" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_left_finger_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_arm_base_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_grasp_center" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_left_finger_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_forearm_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_left_finger_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_grasp_center" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_left_finger_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_gripper_base_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_left_finger_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_left_inner_knuckle_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_right_finger_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_left_knuckle_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_right_finger_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_right_inner_knuckle_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_root_link" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_right_knuckle_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_root_link" link2="left_screw_tip_frame" reason="Never"/>
+  <disable_collisions link1="left_root_link" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_root_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_root_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_root_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_screw_tip_frame" link2="left_shoulder_link" reason="Never"/>
+  <disable_collisions link1="left_screw_tip_frame" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_screw_tip_frame" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_screw_tip_frame" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_link" link2="left_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_shoulder_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_upper_arm_link" link2="left_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="left_upper_arm_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="left_wrist_1_link" link2="left_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_forearm_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_grasp_center" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_left_finger_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_arm_base_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_grasp_center" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_left_finger_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_forearm_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_gripper_base_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_left_finger_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_grasp_center" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_left_finger_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_gripper_base_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_left_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_left_finger_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_left_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_left_inner_knuckle_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_nut_entry_frame" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_left_knuckle_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_right_finger_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_nut_entry_frame" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_right_inner_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_right_finger_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_right_knuckle_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_right_inner_knuckle_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_right_knuckle_link" link2="right_root_link" reason="Never"/>
+  <disable_collisions link1="right_right_knuckle_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_right_knuckle_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_right_knuckle_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_right_knuckle_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_root_link" link2="right_shoulder_link" reason="Never"/>
+  <disable_collisions link1="right_root_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_root_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_root_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_link" link2="right_upper_arm_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_shoulder_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_upper_arm_link" link2="right_wrist_1_link" reason="Never"/>
+  <disable_collisions link1="right_upper_arm_link" link2="right_wrist_roll_link" reason="Never"/>
+  <disable_collisions link1="right_wrist_1_link" link2="right_wrist_roll_link" reason="Never"/>
+</robot>

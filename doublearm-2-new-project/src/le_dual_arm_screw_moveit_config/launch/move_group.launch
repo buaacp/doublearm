@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="allow_trajectory_execution" default="false"/>
+  <arg name="fake_execution" default="true"/>
+  <arg name="moveit_manage_controllers" default="false"/>
+  <arg name="debug" default="false"/>
+  <arg name="info" default="$(arg debug)"/>
+
+  <include file="$(find le_dual_arm_screw_moveit_config)/launch/planning_context.launch"/>
+
+  <rosparam command="load" file="$(find le_dual_arm_screw_moveit_config)/config/ompl_planning.yaml"/>
+  <rosparam command="load" ns="move_group" file="$(find le_dual_arm_screw_moveit_config)/config/ompl_planning.yaml"/>
+  <rosparam command="load" file="$(find le_dual_arm_screw_moveit_config)/config/chomp_planning.yaml" ns="chomp"/>
+
+  <include file="$(find le_dual_arm_screw_moveit_config)/launch/trajectory_execution.launch">
+    <arg name="fake_execution" value="$(arg fake_execution)"/>
+    <arg name="moveit_manage_controllers" value="$(arg moveit_manage_controllers)"/>
+  </include>
+
+  <param name="move_group/allow_trajectory_execution" value="$(arg allow_trajectory_execution)"/>
+  <param name="move_group/trajectory_execution/allowed_execution_duration_scaling" value="1.2"/>
+  <param name="move_group/trajectory_execution/allowed_goal_duration_margin" value="0.5"/>
+  <param name="move_group/trajectory_execution/allowed_start_tolerance" value="0.01"/>
+  <param name="move_group/max_safe_path_cost" value="1"/>
+  <param name="move_group/jiggle_fraction" value="0.05"/>
+  <param name="move_group/default_planning_pipeline" value="ompl"/>
+
+  <node name="move_group" pkg="moveit_ros_move_group" type="move_group" respawn="false" output="screen">
+    <param name="capabilities" value=""/>
+    <param name="disable_capabilities" value=""/>
+    <rosparam param="trajectory_execution/execution_duration_monitoring">false</rosparam>
+  </node>
+</launch>

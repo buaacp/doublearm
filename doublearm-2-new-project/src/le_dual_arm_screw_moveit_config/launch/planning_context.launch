@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="load_robot_description" default="true"/>
+
+  <param if="$(arg load_robot_description)"
+         name="robot_description"
+         command="$(find xacro)/xacro --inorder '$(find le_dual_arm_screw_sim)/urdf/dual_arm_moveit.urdf.xacro'"/>
+
+  <param name="robot_description_semantic"
+         textfile="$(find le_dual_arm_screw_moveit_config)/config/le_dual_arm_screw.srdf"/>
+
+  <rosparam command="load"
+            file="$(find le_dual_arm_screw_moveit_config)/config/kinematics.yaml"
+            ns="robot_description_kinematics"/>
+
+  <rosparam command="load"
+            file="$(find le_dual_arm_screw_moveit_config)/config/joint_limits.yaml"
+            ns="robot_description_planning"/>
+</launch>

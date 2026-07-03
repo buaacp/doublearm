@@ -5,6 +5,7 @@ joint_state_controller:
 le_arm_controller:
   type: velocity_controllers/JointGroupVelocityController
   joints:
+    - left_shoulder_pan_joint
     - left_shoulder_lift_joint
     - left_elbow_joint
     - left_wrist_1_joint

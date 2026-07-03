@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="paused" default="false"/>
+  <arg name="gui" default="true"/>
+  <arg name="world" default="$(find le_dual_arm_screw_sim)/worlds/dual_arm_screw.world"/>
+  <arg name="left_held_object" default="none"/>
+  <arg name="right_held_object" default="none"/>
+  <arg name="spawn_ground_objects" default="false"/>
+  <arg name="show_grasp_debug_axes" default="false"/>
+  <arg name="control_mode" default="legacy"/>
+  <arg name="lock_shoulder_pan" default="true"/>
+  <arg name="start_per_arm_robot_state_publishers" default="true"/>
+  <arg name="left_base_x" default="-0.045899999976"/>
+  <arg name="right_base_x" default="-0.055100000024"/>
+  <arg name="left_initial_shoulder_pan" default="0.0"/>
+  <arg name="left_initial_shoulder_lift" default="0.0"/>
+  <arg name="left_initial_elbow" default="0.0"/>
+  <arg name="left_initial_wrist_1" default="0.0"/>
+  <arg name="left_initial_wrist_roll" default="0.0"/>
+  <arg name="right_initial_shoulder_pan" default="0.0"/>
+  <arg name="right_initial_shoulder_lift" default="0.0"/>
+  <arg name="right_initial_elbow" default="0.0"/>
+  <arg name="right_initial_wrist_1" default="0.0"/>
+  <arg name="right_initial_wrist_roll" default="0.0"/>
+
+  <env name="GAZEBO_MODEL_PATH" value="$(find le_dual_arm_screw_sim)/models:$(optenv GAZEBO_MODEL_PATH)"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="gui" value="$(arg gui)"/>
+  </include>
+
+  <group ns="left_arm" clear_params="true">
+    <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find le_dual_arm_screw_sim)/urdf/dual_arm_left.urdf.xacro' held_object:=$(arg left_held_object) show_grasp_debug_axes:=$(arg show_grasp_debug_axes) control_mode:=$(arg control_mode) lock_shoulder_pan:=$(arg lock_shoulder_pan)"/>
+    <node if="$(arg start_per_arm_robot_state_publishers)" name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen">
+      <param name="publish_frequency" type="double" value="50.0"/>
+    </node>
+    <rosparam if="$(eval arg('control_mode') == 'legacy')" file="$(find le_dual_arm_screw_sim)/config/left_arm_controllers.yaml" command="load"/>
+    <rosparam if="$(eval arg('control_mode') == 'moveit_trajectory')" file="$(find le_dual_arm_screw_sim)/config/left_arm_moveit_trajectory_controllers.yaml" command="load"/>
+    <node if="$(eval arg('control_mode') == 'legacy')" name="controller_spawner" pkg="controller_manager" type="spawner" output="screen"
+          args="joint_state_controller le_arm_controller wrist_roll_controller gripper_controller"/>
+    <node if="$(eval arg('control_mode') == 'moveit_trajectory')" name="controller_spawner" pkg="controller_manager" type="spawner" output="screen"
+          args="joint_state_controller arm_trajectory_controller"/>
+  </group>
+
+  <group ns="right_arm" clear_params="true">
+    <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find le_dual_arm_screw_sim)/urdf/dual_arm_right.urdf.xacro' held_object:=$(arg right_held_object) show_grasp_debug_axes:=$(arg show_grasp_debug_axes) control_mode:=$(arg control_mode) lock_shoulder_pan:=$(arg lock_shoulder_pan)"/>
+    <node if="$(arg start_per_arm_robot_state_publishers)" name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen">
+      <param name="publish_frequency" type="double" value="50.0"/>
+    </node>
+    <rosparam if="$(eval arg('control_mode') == 'legacy')" file="$(find le_dual_arm_screw_sim)/config/right_arm_controllers.yaml" command="load"/>
+    <rosparam if="$(eval arg('control_mode') == 'moveit_trajectory')" file="$(find le_dual_arm_screw_sim)/config/right_arm_moveit_trajectory_controllers.yaml" command="load"/>
+    <node if="$(eval arg('control_mode') == 'legacy')" name="controller_spawner" pkg="controller_manager" type="spawner" output="screen"
+          args="joint_state_controller le_arm_controller wrist_roll_controller gripper_controller"/>
+    <node if="$(eval arg('control_mode') == 'moveit_trajectory')" name="controller_spawner" pkg="controller_manager" type="spawner" output="screen"
+          args="joint_state_controller arm_trajectory_controller"/>
+  </group>
+
+  <node name="spawn_left_arm" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-urdf -param /left_arm/robot_description -model left_arm -x $(arg left_base_x) -y -0.25 -z 0.0 -R 0 -P 0 -Y 0
+              -J left_shoulder_pan_joint $(arg left_initial_shoulder_pan)
+              -J left_shoulder_lift_joint $(arg left_initial_shoulder_lift)
+              -J left_elbow_joint $(arg left_initial_elbow)
+              -J left_wrist_1_joint $(arg left_initial_wrist_1)
+              -J left_wrist_roll_joint $(arg left_initial_wrist_roll)"/>
+
+  <node name="spawn_right_arm" pkg="gazebo_ros" type="spawn_model" output="screen"
+        args="-urdf -param /right_arm/robot_description -model right_arm -x $(arg right_base_x) -y 0.25 -z 0.0 -R 0 -P 0 -Y 0
+              -J right_shoulder_pan_joint $(arg right_initial_shoulder_pan)
+              -J right_shoulder_lift_joint $(arg right_initial_shoulder_lift)
+              -J right_elbow_joint $(arg right_initial_elbow)
+              -J right_wrist_1_joint $(arg right_initial_wrist_1)
+              -J right_wrist_roll_joint $(arg right_initial_wrist_roll)"/>
+
+  <group if="$(arg spawn_ground_objects)">
+    <node name="spawn_ground_screw" pkg="gazebo_ros" type="spawn_model" output="screen"
+          args="-sdf -file $(find le_dual_arm_screw_sim)/models/screw/model.sdf -model screw -x 0.35 -y -0.15 -z 0.0 -R 0 -P 0 -Y 0"/>
+    <node name="spawn_ground_nut" pkg="gazebo_ros" type="spawn_model" output="screen"
+          args="-sdf -file $(find le_dual_arm_screw_sim)/models/nut/model.sdf -model nut -x 0.35 -y 0.15 -z 0.004 -R 0 -P 0 -Y 0"/>
+  </group>
+</launch>

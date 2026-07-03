@@ -7,6 +7,7 @@ find_package(catkin REQUIRED COMPONENTS
   actionlib
   control_msgs
   roscpp
+  rospy
   geometry_msgs
   sensor_msgs
   std_msgs
@@ -23,7 +24,7 @@ find_package(Eigen3 REQUIRED)
 catkin_package(
   INCLUDE_DIRS include
   CATKIN_DEPENDS
-    actionlib control_msgs roscpp geometry_msgs sensor_msgs std_msgs trajectory_msgs
+    actionlib control_msgs roscpp rospy geometry_msgs sensor_msgs std_msgs trajectory_msgs
     moveit_core moveit_ros_planning moveit_ros_planning_interface
     tf2_eigen tf2_geometry_msgs
 )
@@ -47,6 +48,11 @@ target_link_libraries(planar_direct_controller ${catkin_LIBRARIES})
 
 install(TARGETS task_pose_geometric_ik planar_direct_controller
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+)
+
+catkin_install_python(PROGRAMS
+  scripts/doublearm_control.py
+  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
 install(DIRECTORY launch scripts config
