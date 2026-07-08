@@ -1,4 +1,4 @@
-#include <le_dual_arm_screw_control/task_pose_geometric_ik.hpp>
+#include <le_dual_arm_screw_task_pose_control/task_pose_geometric_ik.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -482,14 +482,6 @@ bool ArmAnalyticModel::jointWithinMargin(const std::string& joint_name, double v
   }
   double lo = bounds.min_position_;
   double hi = bounds.max_position_;
-  const bool is_planar_task_joint =
-      joint_name.find("shoulder_lift_joint") != std::string::npos || joint_name.find("elbow_joint") != std::string::npos ||
-      joint_name.find("wrist_1_joint") != std::string::npos;
-  if (is_planar_task_joint)
-  {
-    lo = std::max(lo, -M_PI_2);
-    hi = std::min(hi, M_PI_2);
-  }
 
   if (value < lo - 1e-10 || value > hi + 1e-10)
   {

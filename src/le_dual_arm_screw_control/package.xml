@@ -1,39 +1,14 @@
 <?xml version="1.0"?>
 <package>
   <name>le_dual_arm_screw_control</name>
-  <version>0.2.0</version>
-  <description>Analytic grasp-center pose IK and dual-arm MoveIt joint-space planning.</description>
+  <version>0.3.0</version>
+  <description>Compatibility launch package. Implementations are split into task-pose, planar and MPC control packages.</description>
   <maintainer email="user@example.com">zlhq</maintainer>
   <license>BSD</license>
 
   <buildtool_depend>catkin</buildtool_depend>
 
-  <build_depend>roscpp</build_depend>
-  <build_depend>rospy</build_depend>
-  <build_depend>actionlib</build_depend>
-  <build_depend>control_msgs</build_depend>
-  <build_depend>geometry_msgs</build_depend>
-  <build_depend>sensor_msgs</build_depend>
-  <build_depend>std_msgs</build_depend>
-  <build_depend>trajectory_msgs</build_depend>
-  <build_depend>moveit_core</build_depend>
-  <build_depend>moveit_ros_planning</build_depend>
-  <build_depend>moveit_ros_planning_interface</build_depend>
-  <build_depend>tf2_eigen</build_depend>
-  <build_depend>tf2_geometry_msgs</build_depend>
-
-  <run_depend>roscpp</run_depend>
-  <run_depend>rospy</run_depend>
-  <run_depend>actionlib</run_depend>
-  <run_depend>control_msgs</run_depend>
-  <run_depend>geometry_msgs</run_depend>
-  <run_depend>sensor_msgs</run_depend>
-  <run_depend>std_msgs</run_depend>
-  <run_depend>trajectory_msgs</run_depend>
-  <run_depend>moveit_core</run_depend>
-  <run_depend>moveit_ros_planning</run_depend>
-  <run_depend>moveit_ros_planning_interface</run_depend>
-  <run_depend>tf2_eigen</run_depend>
-  <run_depend>tf2_geometry_msgs</run_depend>
-  <run_depend>le_dual_arm_screw_moveit_config</run_depend>
+  <run_depend>le_dual_arm_screw_mpc_control</run_depend>
+  <run_depend>le_dual_arm_screw_planar_control</run_depend>
+  <run_depend>le_dual_arm_screw_task_pose_control</run_depend>
 </package>

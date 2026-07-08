@@ -1,4 +1,4 @@
-#include <le_dual_arm_screw_control/planar_analytic_kinematics.hpp>
+#include <le_dual_arm_screw_planar_control/planar_analytic_kinematics.hpp>
 
 #include <actionlib/client/simple_action_client.h>
 #include <control_msgs/FollowJointTrajectoryAction.h>

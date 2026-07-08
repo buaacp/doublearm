@@ -1,0 +1,16 @@
+<launch>
+  <arg name="config" default="$(find le_dual_arm_screw_mpc_control)/config/doublearm_control.yaml"/>
+  <arg name="pan_kp" default="0.8"/>
+  <arg name="pan_ki" default="0.0"/>
+  <arg name="pan_kd" default="0.02"/>
+  <arg name="pan_i_limit" default="0.5"/>
+  <arg name="pan_speed_limit" default="0.12"/>
+  <include file="$(find le_dual_arm_screw_mpc_control)/launch/doublearm_control_pan_pid.launch">
+    <arg name="config" value="$(arg config)"/>
+    <arg name="pan_kp" value="$(arg pan_kp)"/>
+    <arg name="pan_ki" value="$(arg pan_ki)"/>
+    <arg name="pan_kd" value="$(arg pan_kd)"/>
+    <arg name="pan_i_limit" value="$(arg pan_i_limit)"/>
+    <arg name="pan_speed_limit" value="$(arg pan_speed_limit)"/>
+  </include>
+</launch>

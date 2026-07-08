@@ -133,6 +133,10 @@ class MissionConfig(object):
         self.initial_hold_max_speed = float(cfg.get("initial_hold_max_speed", 0.4))
         self.mpc_joint_speed_limit = float(cfg.get("mpc_joint_speed_limit", 0.12))
         self.mpc_disable_state_regularization = bool(cfg.get("mpc_disable_state_regularization", True))
+        self.mpc_velocity_weights = self.read_weight_vector(
+            cfg, "mpc_velocity_weights", [2.0, 2.0, 1.0, 0.8])
+        self.mpc_delta_velocity_weights = self.read_weight_vector(
+            cfg, "mpc_delta_velocity_weights", [3.0, 3.0, 1.5, 1.5])
         self.left_signs = [float(x) for x in cfg["left_joint_velocity_signs"]]
         self.right_signs = [float(x) for x in cfg["right_joint_velocity_signs"]]
         self.left_names = list(cfg["left_joint_names"])
@@ -141,13 +145,22 @@ class MissionConfig(object):
         self.right_pan = float(cfg["right_pan_rad"])
         self.roll = float(cfg["wrist_roll_rad"])
 
+    @staticmethod
+    def read_weight_vector(cfg, name, default):
+        values = cfg.get(name, default)
+        if len(values) != 4:
+            raise ValueError("%s must contain exactly 4 weights" % name)
+        weights = [float(x) for x in values]
+        if any(x < 0.0 for x in weights):
+            raise ValueError("%s weights must be non-negative" % name)
+        return weights
+
     def target_pair(self, spacing, label):
         left = self.center - 0.5 * float(spacing) * self.inter_arm_axis
         right = self.center + 0.5 * float(spacing) * self.inter_arm_axis
-        if abs(left[1, 0]) > 1e-9 or abs(right[1, 0]) > 1e-9:
-            raise ValueError("Generated target y is not zero")
-        if abs((left[0, 0] + right[0, 0]) * 0.5) > 1e-9:
-            raise ValueError("Generated target center x is not zero")
+        midpoint = 0.5 * (left + right)
+        if np.linalg.norm(midpoint - self.center) > 1e-9:
+            raise ValueError("Generated target midpoint does not match center_world")
         return ArmTarget(left, self.left_tool_axis, "left_" + label), ArmTarget(right, self.right_tool_axis, "right_" + label)
 
 
@@ -174,7 +187,8 @@ class VirtualUavArm(object):
 
 class SingleArmMPCTracker(object):
     def __init__(self, side, names, pan_fixed, velocity_signs, p_b, p_delta,
-                 speed_limit, disable_state_regularization):
+                 speed_limit, disable_state_regularization,
+                 velocity_weights, delta_velocity_weights):
         self.side = side
         self.names = names
         self.pan_reference = float(pan_fixed)
@@ -185,28 +199,48 @@ class SingleArmMPCTracker(object):
         self.mpc.L2 = self.uav_arm.L2
         self.mpc.L3 = self.uav_arm.L3
         self.mpc.step_horizon = self.uav_arm.dt
-        self.configure_mpc(speed_limit, disable_state_regularization)
+        self.configure_mpc(
+            speed_limit, disable_state_regularization,
+            velocity_weights, delta_velocity_weights)
         self.mpc.u0 = ca.DM.zeros((self.mpc.n_controls, self.mpc.N))
         self.q5 = None
         self.v5 = None
 
-    def configure_mpc(self, speed_limit, disable_state_regularization):
+    def configure_mpc(self, speed_limit, disable_state_regularization,
+                      velocity_weights, delta_velocity_weights):
         limit = abs(float(speed_limit))
         if disable_state_regularization:
             # Remove st.T * Q * st from the objective by setting Q to zero.
             self.mpc.Q = ca.diagcat(0, 0, 0, 0)
+        self.mpc.R = ca.diagcat(*[float(x) for x in velocity_weights])
+        self.mpc.R_delta = ca.diagcat(*[float(x) for x in delta_velocity_weights])
         self.mpc.v_arm_max = limit
         self.mpc.v_arm_min = -limit
         self.mpc.cost_fn = 0
         self.mpc.build_cost_function()
         self.mpc.set_limit()
+        self.configure_joint_bounds()
         self.mpc.set_optimize_option()
         rospy.loginfo(
-            "%s MPC configured: speed_limit=%.3f rad/s, state_regularization=%s",
+            "%s MPC configured: speed_limit=%.3f rad/s, state_regularization=%s, "
+            "R=%s, R_delta=%s",
             self.side,
             limit,
             "disabled" if disable_state_regularization else "enabled",
+            [float(x) for x in velocity_weights],
+            [float(x) for x in delta_velocity_weights],
         )
+
+    def configure_joint_bounds(self):
+        n_states = self.mpc.n_states
+        n_state_vars = n_states * (self.mpc.N + 1)
+        # q0 is shoulder_pan: no artificial angle limit here.
+        self.mpc.args["lbx"][0:n_state_vars:n_states] = -1.0e6
+        self.mpc.args["ubx"][0:n_state_vars:n_states] = 1.0e6
+        # q1/q2/q3 are shoulder_lift, elbow and wrist_1: task limit +/-90 deg.
+        for offset in (1, 2, 3):
+            self.mpc.args["lbx"][offset:n_state_vars:n_states] = -math.pi / 2.0
+            self.mpc.args["ubx"][offset:n_state_vars:n_states] = math.pi / 2.0
 
     def update_from_maps(self, pos, vel):
         if any(name not in pos for name in self.names):
@@ -294,6 +328,7 @@ class StepResult(object):
         self.right_errors = (None, None, None)
         self.left_u = None
         self.right_u = None
+        self.solve_ms = 0.0
 
 
 class DoubleArmControl(object):
@@ -304,11 +339,13 @@ class DoubleArmControl(object):
         self.left = SingleArmMPCTracker(
             "left", self.config.left_names, self.config.left_pan, self.config.left_signs,
             cfg["left_p_b_world"], cfg["left_p_delta"],
-            self.config.mpc_joint_speed_limit, self.config.mpc_disable_state_regularization)
+            self.config.mpc_joint_speed_limit, self.config.mpc_disable_state_regularization,
+            self.config.mpc_velocity_weights, self.config.mpc_delta_velocity_weights)
         self.right = SingleArmMPCTracker(
             "right", self.config.right_names, self.config.right_pan, self.config.right_signs,
             cfg["right_p_b_world"], cfg["right_p_delta"],
-            self.config.mpc_joint_speed_limit, self.config.mpc_disable_state_regularization)
+            self.config.mpc_joint_speed_limit, self.config.mpc_disable_state_regularization,
+            self.config.mpc_velocity_weights, self.config.mpc_delta_velocity_weights)
         self.pos = {}
         self.vel = {}
         self.last_state = None
@@ -324,6 +361,7 @@ class DoubleArmControl(object):
         self.pub_right_wrist = rospy.Publisher(cfg["right_wrist_command_topic"], Float64, queue_size=1)
         self.pub_ready = rospy.Publisher(self.config.ready_topic, Int32, queue_size=10, latch=True)
         self.pub_error = rospy.Publisher(self.config.error_topic, Float64MultiArray, queue_size=10)
+        self.controller_config_ok = self.validate_controller_config()
         rospy.Subscriber("/joint_states", JointState, self.joint_cb, queue_size=1)
         rospy.Subscriber("/left_arm/joint_states", JointState, self.joint_cb, queue_size=1)
         rospy.Subscriber("/right_arm/joint_states", JointState, self.joint_cb, queue_size=1)
@@ -331,6 +369,37 @@ class DoubleArmControl(object):
         rospy.Subscriber(self.config.manual_left_pose_topic, PoseStamped, self.manual_pose_cb, callback_args="left", queue_size=1)
         rospy.Subscriber(self.config.manual_right_pose_topic, PoseStamped, self.manual_pose_cb, callback_args="right", queue_size=1)
         self.print_targets()
+
+    def validate_controller_config(self):
+        checks = [
+            ("/left_arm/le_arm_controller/joints", self.config.left_names[:4]),
+            ("/right_arm/le_arm_controller/joints", self.config.right_names[:4]),
+        ]
+        ok = True
+        for param_name, expected in checks:
+            try:
+                actual = rospy.get_param(param_name)
+            except KeyError:
+                rospy.logerr(
+                    "MPC_CONTROLLER_CONFIG_MISSING: %s is not loaded. Start sim with "
+                    "control_mode:=mpc_4dof lock_shoulder_pan:=false",
+                    param_name,
+                )
+                ok = False
+                continue
+            if list(actual) != list(expected):
+                rospy.logerr(
+                    "MPC_CONTROLLER_JOINT_MISMATCH: %s actual=%s expected=%s. "
+                    "The MPC output order is [pan,lift,elbow,wrist_1]; wrong controller order "
+                    "will make pan stay fixed and move other joints incorrectly.",
+                    param_name,
+                    list(actual),
+                    list(expected),
+                )
+                ok = False
+            else:
+                rospy.loginfo("MPC controller joint order OK: %s=%s", param_name, list(actual))
+        return ok
 
     def print_targets(self):
         l1, r1 = self.config.target_pair(self.config.g_pre, "PREGRASP_ALIGN")
@@ -406,18 +475,35 @@ class DoubleArmControl(object):
         return result
 
     def step_state(self, state):
+        t0 = time.time()
         self.update_trackers()
         result = StepResult()
+        if not self.controller_config_ok:
+            rospy.logerr_throttle(
+                1.0,
+                "MPC controller config invalid. Publishing zero velocities. "
+                "Restart sim with: roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch "
+                "gui:=true control_mode:=mpc_4dof lock_shoulder_pan:=false",
+            )
+            result.solve_ms = (time.time() - t0) * 1000.0
+            return result
         if state == 0:
-            return self.hold_initial()
+            result = self.hold_initial()
+            result.solve_ms = (time.time() - t0) * 1000.0
+            return result
         if state == 99:
+            result.solve_ms = (time.time() - t0) * 1000.0
             return result
         if state == 1:
             lt, rt = self.config.target_pair(self.config.g_pre, "PREGRASP_ALIGN")
-            return self.track_pair(state, lt, rt)
+            result = self.track_pair(state, lt, rt)
+            result.solve_ms = (time.time() - t0) * 1000.0
+            return result
         if state == 2:
             lt, rt = self.config.target_pair(self.config.g_stage2, "CENTER_FIXED_CLOSE")
-            return self.track_pair(state, lt, rt)
+            result = self.track_pair(state, lt, rt)
+            result.solve_ms = (time.time() - t0) * 1000.0
+            return result
         if state == 10:
             if self.manual_left_target is None or self.manual_right_target is None:
                 rospy.logwarn_throttle(
@@ -426,9 +512,14 @@ class DoubleArmControl(object):
                     self.config.manual_left_pose_topic,
                     self.config.manual_right_pose_topic,
                 )
-                return self.hold_initial()
-            return self.track_pair(state, self.manual_left_target, self.manual_right_target)
+                result = self.hold_initial()
+                result.solve_ms = (time.time() - t0) * 1000.0
+                return result
+            result = self.track_pair(state, self.manual_left_target, self.manual_right_target)
+            result.solve_ms = (time.time() - t0) * 1000.0
+            return result
         rospy.logerr_throttle(1.0, "Unknown mission_state=%s, publishing zero velocity", state)
+        result.solve_ms = (time.time() - t0) * 1000.0
         return result
 
     def track_pair(self, state, left_target, right_target):
@@ -475,6 +566,11 @@ class DoubleArmControl(object):
             ["%.4f" % x for x in result.left_cmd],
             ["%.4f" % x for x in result.right_cmd],
             ["%.4f" % x for x in err.data],
+        )
+        rospy.loginfo_throttle(
+            1.0,
+            "doublearm timing solve_publish_period=%.1f ms controller_timeout_mpc4dof=5.0 s",
+            result.solve_ms,
         )
 
     def run(self):

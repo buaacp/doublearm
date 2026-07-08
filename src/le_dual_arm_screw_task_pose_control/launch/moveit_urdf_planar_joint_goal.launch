@@ -1,0 +1,55 @@
+<launch>
+  <arg name="group" default="dual_arm"/>
+  <arg name="center" default="0 0 0.255"/>
+  <arg name="spacing" default="0.112432721492"/>
+  <arg name="separation_axis" default="1 0 0"/>
+  <arg name="left_tip" default="left_screw_tip_frame"/>
+  <arg name="right_tip" default="right_nut_entry_frame"/>
+  <arg name="left_pan" default="1.5707963267948966"/>
+  <arg name="right_pan" default="-1.5707963267948966"/>
+  <arg name="pan_mode" default="auto"/>
+  <arg name="left_gamma" default="0.0"/>
+  <arg name="right_gamma" default="0.0"/>
+  <arg name="left_roll" default="0.0"/>
+  <arg name="right_roll" default="0.0"/>
+  <arg name="branch" default="down"/>
+  <arg name="print_model" default="true"/>
+  <arg name="print_only" default="false"/>
+  <arg name="execute" default="false"/>
+  <arg name="velocity_scale" default="0.30"/>
+  <arg name="accel_scale" default="0.30"/>
+  <arg name="plane_tolerance" default="0.00001"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+  <arg name="arrival_tolerance" default="0.01"/>
+  <arg name="arrival_stable_time" default="0.5"/>
+  <arg name="arrival_timeout" default="10.0"/>
+
+  <node name="moveit_urdf_planar_joint_goal"
+        pkg="le_dual_arm_screw_task_pose_control"
+        type="moveit_urdf_planar_joint_goal.py"
+        output="screen"
+        args="--group $(arg group)
+              --center $(arg center)
+              --spacing $(arg spacing)
+              --separation-axis $(arg separation_axis)
+              --left-tip $(arg left_tip)
+              --right-tip $(arg right_tip)
+              --left-pan $(arg left_pan)
+              --right-pan $(arg right_pan)
+              --pan-mode $(arg pan_mode)
+              --left-gamma $(arg left_gamma)
+              --right-gamma $(arg right_gamma)
+              --left-roll $(arg left_roll)
+              --right-roll $(arg right_roll)
+              --branch $(arg branch)
+              --print-model $(arg print_model)
+              --velocity-scale $(arg velocity_scale)
+              --accel-scale $(arg accel_scale)
+              --plane-tolerance $(arg plane_tolerance)
+              --joint-state-topic $(arg joint_state_topic)
+              --arrival-tolerance $(arg arrival_tolerance)
+              --arrival-stable-time $(arg arrival_stable_time)
+              --arrival-timeout $(arg arrival_timeout)
+              --print-only-flag $(arg print_only)
+              --execute-flag $(arg execute)"/>
+</launch>

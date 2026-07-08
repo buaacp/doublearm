@@ -1,4 +1,4 @@
-#include <le_dual_arm_screw_control/planar_analytic_kinematics.hpp>
+#include <le_dual_arm_screw_planar_control/planar_analytic_kinematics.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -3,7 +3,7 @@
   <arg name="paused" default="false"/>
   <arg name="gui" default="true"/>
   <arg name="show_grasp_debug_axes" default="false"/>
-  <arg name="control_mode" default="legacy"/>
+  <arg name="control_mode" default="mpc_4dof"/>
   <arg name="lock_shoulder_pan" default="false"/>
   <arg name="start_per_arm_robot_state_publishers" default="true"/>
 

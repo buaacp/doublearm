@@ -1,0 +1,6 @@
+<launch>
+  <arg name="config" default="$(find le_dual_arm_screw_mpc_control)/config/doublearm_control.yaml"/>
+  <node name="doublearm_control" pkg="le_dual_arm_screw_mpc_control" type="doublearm_control.py" output="screen">
+    <param name="config" value="$(arg config)"/>
+  </node>
+</launch>

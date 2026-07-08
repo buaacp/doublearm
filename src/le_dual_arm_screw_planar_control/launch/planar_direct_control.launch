@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="mode" default="solve_pregrasp"/>
+  <arg name="execute" default="false"/>
+  <arg name="config" default="$(find le_dual_arm_screw_planar_control)/config/planar_direct_control.yaml"/>
+
+  <rosparam command="load" ns="planar_direct_controller" file="$(arg config)"/>
+
+  <node name="planar_direct_controller"
+        pkg="le_dual_arm_screw_planar_control"
+        type="planar_direct_controller"
+        output="screen">
+    <param name="mode" value="$(arg mode)"/>
+    <param name="execute" value="$(arg execute)"/>
+  </node>
+</launch>

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="start_stack" default="false"/>
+  <arg name="mode" default="solve"/>
+  <arg name="target_arm" default="dual"/>
+  <arg name="allow_execute" default="false"/>
+  <arg name="pose_config" default="$(find le_dual_arm_screw_task_pose_control)/config/task_pose_ik.yaml"/>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+
+  <include if="$(arg start_stack)" file="$(find le_dual_arm_screw_moveit_config)/launch/gazebo_moveit_held.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+  </include>
+
+  <rosparam command="load" ns="task_pose_geometric_ik"
+            file="$(arg pose_config)"/>
+
+  <node name="task_pose_geometric_ik"
+        pkg="le_dual_arm_screw_task_pose_control"
+        type="task_pose_geometric_ik"
+        output="screen">
+    <param name="mode" value="$(arg mode)"/>
+    <param name="target_arm" value="$(arg target_arm)"/>
+    <param name="allow_execute" value="$(arg allow_execute)"/>
+  </node>
+</launch>

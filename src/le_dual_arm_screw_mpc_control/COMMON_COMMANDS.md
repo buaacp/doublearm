@@ -40,7 +40,7 @@ roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch gui:=true
 cd ~/px4doublearm
 source /opt/ros/melodic/setup.bash
 source devel/setup.bash
-roslaunch le_dual_arm_screw_control doublearm_control.launch
+roslaunch le_dual_arm_screw_mpc_control doublearm_control.launch
 ```
 
 ## 状态切换
@@ -180,7 +180,7 @@ roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch gui:=true
 cd ~/px4doublearm
 source /opt/ros/melodic/setup.bash
 source devel/setup.bash
-roslaunch le_dual_arm_screw_control doublearm_control.launch
+roslaunch le_dual_arm_screw_mpc_control doublearm_control.launch
 ```
 
 终端 3：
@@ -198,7 +198,7 @@ rostopic pub -1 /mission_state std_msgs/Int32 "data: 10"
 ## 当前 MPC 参数位置
 
 ```text
-src/le_dual_arm_screw_control/config/doublearm_control.yaml
+src/le_dual_arm_screw_mpc_control/config/doublearm_control.yaml
 ```
 
 当前关键参数：

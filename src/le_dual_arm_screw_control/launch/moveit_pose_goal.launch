@@ -1,0 +1,36 @@
+<launch>
+  <arg name="group" default="left_arm"/>
+  <arg name="link" default="auto"/>
+  <arg name="frame" default="world"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.24"/>
+  <arg name="qx" default="0.0"/>
+  <arg name="qy" default="0.0"/>
+  <arg name="qz" default="0.0"/>
+  <arg name="qw" default="1.0"/>
+  <arg name="mode" default="position_only"/>
+  <arg name="velocity_scale" default="0.30"/>
+  <arg name="accel_scale" default="0.30"/>
+  <arg name="position_tolerance" default="1.0"/>
+  <arg name="orientation_tolerance" default="1.0"/>
+  <arg name="execute" default="false"/>
+  <include file="$(find le_dual_arm_screw_task_pose_control)/launch/moveit_pose_goal.launch">
+    <arg name="group" value="$(arg group)"/>
+    <arg name="link" value="$(arg link)"/>
+    <arg name="frame" value="$(arg frame)"/>
+    <arg name="x" value="$(arg x)"/>
+    <arg name="y" value="$(arg y)"/>
+    <arg name="z" value="$(arg z)"/>
+    <arg name="qx" value="$(arg qx)"/>
+    <arg name="qy" value="$(arg qy)"/>
+    <arg name="qz" value="$(arg qz)"/>
+    <arg name="qw" value="$(arg qw)"/>
+    <arg name="mode" value="$(arg mode)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="accel_scale" value="$(arg accel_scale)"/>
+    <arg name="position_tolerance" value="$(arg position_tolerance)"/>
+    <arg name="orientation_tolerance" value="$(arg orientation_tolerance)"/>
+    <arg name="execute" value="$(arg execute)"/>
+  </include>
+</launch>

@@ -1,0 +1,6 @@
+<launch>
+  <arg name="config" default="$(find le_dual_arm_screw_mpc_control)/config/doublearm_control_original_mpc.yaml"/>
+  <include file="$(find le_dual_arm_screw_mpc_control)/launch/doublearm_control_original_mpc.launch">
+    <arg name="config" value="$(arg config)"/>
+  </include>
+</launch>

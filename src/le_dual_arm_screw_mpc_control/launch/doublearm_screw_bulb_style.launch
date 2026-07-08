@@ -1,0 +1,22 @@
+<launch>
+  <arg name="config" default="$(find le_dual_arm_screw_mpc_control)/config/doublearm_screw_bulb_style.yaml"/>
+  <arg name="show_target_markers" default="true"/>
+  <arg name="pan_kp" default="0.8"/>
+  <arg name="pan_ki" default="0.0"/>
+  <arg name="pan_kd" default="0.02"/>
+  <arg name="pan_i_limit" default="0.5"/>
+  <arg name="pan_speed_limit" default="0.12"/>
+
+  <node name="doublearm_screw_bulb_style_control" pkg="le_dual_arm_screw_mpc_control" type="doublearm_screw_bulb_style_control.py" output="screen">
+    <param name="config" value="$(arg config)"/>
+    <param name="pan_pid/kp" value="$(arg pan_kp)"/>
+    <param name="pan_pid/ki" value="$(arg pan_ki)"/>
+    <param name="pan_pid/kd" value="$(arg pan_kd)"/>
+    <param name="pan_pid/i_limit" value="$(arg pan_i_limit)"/>
+    <param name="pan_pid/speed_limit" value="$(arg pan_speed_limit)"/>
+  </node>
+
+  <node if="$(arg show_target_markers)" name="gazebo_target_markers" pkg="le_dual_arm_screw_mpc_control" type="gazebo_target_markers.py" output="screen">
+    <param name="config" value="$(arg config)"/>
+  </node>
+</launch>

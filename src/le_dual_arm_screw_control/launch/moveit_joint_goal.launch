@@ -1,0 +1,21 @@
+<launch>
+  <arg name="group" default="left_arm"/>
+  <arg name="joints" default="0 0 0 0 0"/>
+  <arg name="execute" default="false"/>
+  <arg name="planner_id" default="RRTConnectkConfigDefault"/>
+  <arg name="planning_time" default="10.0"/>
+  <arg name="attempts" default="10"/>
+  <arg name="velocity_scale" default="0.30"/>
+  <arg name="accel_scale" default="0.30"/>
+
+  <include file="$(find le_dual_arm_screw_task_pose_control)/launch/moveit_joint_goal.launch">
+    <arg name="group" value="$(arg group)"/>
+    <arg name="joints" value="$(arg joints)"/>
+    <arg name="execute" value="$(arg execute)"/>
+    <arg name="planner_id" value="$(arg planner_id)"/>
+    <arg name="planning_time" value="$(arg planning_time)"/>
+    <arg name="attempts" value="$(arg attempts)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="accel_scale" value="$(arg accel_scale)"/>
+  </include>
+</launch>

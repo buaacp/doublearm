@@ -1,0 +1,60 @@
+<launch>
+  <arg name="group" default="left_arm"/>
+  <arg name="link" default="auto"/>
+  <arg name="frame" default="world"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.24"/>
+  <arg name="qx" default="0.0"/>
+  <arg name="qy" default="0.0"/>
+  <arg name="qz" default="0.0"/>
+  <arg name="qw" default="1.0"/>
+  <arg name="mode" default="position_only"/>
+  <arg name="execute" default="false"/>
+  <arg name="planner_id" default="RRTConnectkConfigDefault"/>
+  <arg name="planning_time" default="10.0"/>
+  <arg name="attempts" default="10"/>
+  <arg name="velocity_scale" default="0.30"/>
+  <arg name="accel_scale" default="0.30"/>
+  <arg name="position_tolerance" default="1.0"/>
+  <arg name="orientation_tolerance" default="1.0"/>
+
+  <node unless="$(arg execute)"
+        name="moveit_pose_goal"
+        pkg="le_dual_arm_screw_task_pose_control"
+        type="moveit_pose_goal.py"
+        output="screen"
+        args="--group $(arg group)
+              --link $(arg link)
+              --frame $(arg frame)
+              --position $(arg x) $(arg y) $(arg z)
+              --quat $(arg qx) $(arg qy) $(arg qz) $(arg qw)
+              --mode $(arg mode)
+              --planner-id $(arg planner_id)
+              --planning-time $(arg planning_time)
+              --attempts $(arg attempts)
+              --velocity-scale $(arg velocity_scale)
+              --accel-scale $(arg accel_scale)
+              --position-tolerance $(arg position_tolerance)
+              --orientation-tolerance $(arg orientation_tolerance)"/>
+
+  <node if="$(arg execute)"
+        name="moveit_pose_goal"
+        pkg="le_dual_arm_screw_task_pose_control"
+        type="moveit_pose_goal.py"
+        output="screen"
+        args="--group $(arg group)
+              --link $(arg link)
+              --frame $(arg frame)
+              --position $(arg x) $(arg y) $(arg z)
+              --quat $(arg qx) $(arg qy) $(arg qz) $(arg qw)
+              --mode $(arg mode)
+              --planner-id $(arg planner_id)
+              --planning-time $(arg planning_time)
+              --attempts $(arg attempts)
+              --velocity-scale $(arg velocity_scale)
+              --accel-scale $(arg accel_scale)
+              --position-tolerance $(arg position_tolerance)
+              --orientation-tolerance $(arg orientation_tolerance)
+              --execute"/>
+</launch>

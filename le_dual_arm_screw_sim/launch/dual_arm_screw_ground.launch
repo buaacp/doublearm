@@ -4,7 +4,7 @@
   <arg name="gui" default="true"/>
   <arg name="show_grasp_debug_axes" default="false"/>
   <arg name="control_mode" default="legacy"/>
-  <arg name="lock_shoulder_pan" default="false"/>
+  <arg name="lock_shoulder_pan" default="true"/>
   <arg name="start_per_arm_robot_state_publishers" default="true"/>
 
   <include file="$(find le_dual_arm_screw_sim)/launch/dual_arm_common.launch">

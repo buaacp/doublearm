@@ -1,0 +1,49 @@
+<launch>
+  <arg name="center" default="0 0 0.255"/>
+  <arg name="axis" default="0 0 -1"/>
+  <arg name="separation_axis" default="1 0 0"/>
+  <arg name="pre_spacing" default="0.112432721492"/>
+  <arg name="dock_spacing" default="0.06"/>
+  <arg name="branch" default="down"/>
+  <arg name="screw_turns" default="2.0"/>
+  <arg name="screw_steps" default="0"/>
+  <arg name="screw_duration" default="4.0"/>
+  <arg name="screw_rate" default="20.0"/>
+  <arg name="screw_direction" default="1.0"/>
+  <arg name="print_only" default="false"/>
+  <arg name="execute" default="false"/>
+  <arg name="velocity_scale" default="0.30"/>
+  <arg name="accel_scale" default="0.30"/>
+  <arg name="arrival_tolerance" default="0.01"/>
+  <arg name="arrival_stable_time" default="0.5"/>
+  <arg name="arrival_timeout" default="10.0"/>
+  <arg name="arrival_velocity_tolerance" default="0.05"/>
+  <arg name="require_arrival_velocity" default="false"/>
+  <arg name="arrival_duration_padding" default="0.5"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+
+  <include file="$(find le_dual_arm_screw_task_pose_control)/launch/moveit_screw_joint_sequence.launch">
+    <arg name="center" value="$(arg center)"/>
+    <arg name="axis" value="$(arg axis)"/>
+    <arg name="separation_axis" value="$(arg separation_axis)"/>
+    <arg name="pre_spacing" value="$(arg pre_spacing)"/>
+    <arg name="dock_spacing" value="$(arg dock_spacing)"/>
+    <arg name="branch" value="$(arg branch)"/>
+    <arg name="screw_turns" value="$(arg screw_turns)"/>
+    <arg name="screw_steps" value="$(arg screw_steps)"/>
+    <arg name="screw_duration" value="$(arg screw_duration)"/>
+    <arg name="screw_rate" value="$(arg screw_rate)"/>
+    <arg name="screw_direction" value="$(arg screw_direction)"/>
+    <arg name="print_only" value="$(arg print_only)"/>
+    <arg name="execute" value="$(arg execute)"/>
+    <arg name="velocity_scale" value="$(arg velocity_scale)"/>
+    <arg name="accel_scale" value="$(arg accel_scale)"/>
+    <arg name="arrival_tolerance" value="$(arg arrival_tolerance)"/>
+    <arg name="arrival_stable_time" value="$(arg arrival_stable_time)"/>
+    <arg name="arrival_timeout" value="$(arg arrival_timeout)"/>
+    <arg name="arrival_velocity_tolerance" value="$(arg arrival_velocity_tolerance)"/>
+    <arg name="require_arrival_velocity" value="$(arg require_arrival_velocity)"/>
+    <arg name="arrival_duration_padding" value="$(arg arrival_duration_padding)"/>
+    <arg name="joint_state_topic" value="$(arg joint_state_topic)"/>
+  </include>
+</launch>

@@ -1,0 +1,31 @@
+<launch>
+  <arg name="execute" default="false"/>
+  <arg name="screw_turns" default="2.0"/>
+  <arg name="screw_duration" default="4.0"/>
+  <arg name="screw_rate" default="20.0"/>
+  <arg name="screw_direction" default="1.0"/>
+  <arg name="command_horizon" default="0.10"/>
+  <arg name="arrival_tolerance" default="0.01"/>
+  <arg name="arrival_stable_time" default="0.5"/>
+  <arg name="arrival_timeout" default="10.0"/>
+  <arg name="joint_state_topic" default="/joint_states"/>
+  <arg name="left_command_topic" default="/left_arm/arm_trajectory_controller/command"/>
+  <arg name="right_command_topic" default="/right_arm/arm_trajectory_controller/command"/>
+
+  <node name="screw_direct_only"
+        pkg="le_dual_arm_screw_task_pose_control"
+        type="screw_direct_only.py"
+        output="screen"
+        args="--joint-state-topic $(arg joint_state_topic)
+              --left-command-topic $(arg left_command_topic)
+              --right-command-topic $(arg right_command_topic)
+              --screw-turns $(arg screw_turns)
+              --screw-duration $(arg screw_duration)
+              --screw-rate $(arg screw_rate)
+              --screw-direction $(arg screw_direction)
+              --command-horizon $(arg command_horizon)
+              --arrival-tolerance $(arg arrival_tolerance)
+              --arrival-stable-time $(arg arrival_stable_time)
+              --arrival-timeout $(arg arrival_timeout)
+              --execute-flag $(arg execute)"/>
+</launch>

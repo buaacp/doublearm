@@ -1,27 +1,35 @@
 control_rate_hz: 20.0
 
 mission_topic: /mission_state
-ready_topic: /doublearm_control/ready_state
-error_topic: /doublearm_control/error
-manual_left_pose_topic: /doublearm_control/manual_left_pose
-manual_right_pose_topic: /doublearm_control/manual_right_pose
+ready_topic: /doublearm_screw_bulb_style/ready_state
+error_topic: /doublearm_screw_bulb_style/error
 
-center_world: [0.0, 0.0, 0.24]
-inter_arm_axis_world: [1.0, 0.0, 0.0]
-tool_axis_left_world: [0.0, 0.0, -1.0]
-tool_axis_right_world: [0.0, 0.0, -1.0]
+# Fixed task geometry, equivalent to the bulb center and bulb axis in
+# arm_control_bulb.py.
+task_center_world: [0.0, -0.05, 0.24]
+task_axis_world: [0.0, 1.0, 0.0]
 
-g_pre: 0.112432721492
-g_stage2: 0.108432721492
+# center + axis * align_axis_offset = [0.0, -0.10, 0.24]
+align_axis_offset: -0.05
+grasp_axis_offset: -0.05
+
+active_side: left
 
 position_tolerance_m: 0.04
 axis_tolerance_deg: 3.0
 centerline_tolerance_m: 0.015
+align_ready_duration: 0.5
+grasp_close_duration: 1.0
+
 initial_hold_kp: 2.0
 initial_hold_max_speed: 0.4
+
 mpc_joint_speed_limit: 0.12
 mpc_disable_state_regularization: true
+mpc_velocity_weights: [2.0, 2.0, 1.0, 0.8]
+mpc_delta_velocity_weights: [3.0, 3.0, 1.5, 1.5]
 
+# Match px4_fly_ws arm_control_mpc.py: qdot_ros = [-u0,-u1,-u2,-u3].
 left_joint_velocity_signs: [-1.0, -1.0, -1.0, -1.0]
 right_joint_velocity_signs: [-1.0, -1.0, -1.0, -1.0]
 
@@ -48,9 +56,15 @@ left_pan_rad: 1.5707963267948966
 right_pan_rad: -1.5707963267948966
 wrist_roll_rad: 0.0
 
-# Static virtual body state passed to MPC.py get_target_path().
-# Kept explicit because MPC.py expects a UAV_ARM-like object.
+# Original UAV_ARM defaults from px4_fly_ws.
 left_p_b_world: [0.0, 0.0, 0.0]
 right_p_b_world: [0.0, 0.0, 0.0]
-left_p_delta: [0.0, 0.0, 0.0]
-right_p_delta: [0.0, 0.0, 0.0]
+left_p_delta: [0.0, -0.096, -0.135]
+right_p_delta: [0.0, -0.096, -0.135]
+
+screw_turns: 1.0
+unscrew_turns: -1.0
+wrist_roll_rate: 0.8
+screw_duration_sec: 6.0
+enable_wrist_roll: true
+

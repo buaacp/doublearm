@@ -1,166 +1,96 @@
-# px4doublearm 常用说明
+# px4doublearm 项目结构
 
-当前工作空间包含双臂 Gazebo 仿真和独立 MPC 控制节点。
+当前工作空间已经按功能链路拆分为多个 catkin 包。
 
-## 环境
+## 功能包
 
-每个新终端先执行：
+```text
+le_dual_arm_screw_sim
+  Gazebo 双臂仿真、URDF/Xacro、ros_control 控制器配置。
+
+le_dual_arm_screw_moveit_config
+  MoveIt 配置、dual_arm planning group、OMPL 规划和 FollowJointTrajectory 执行链路。
+
+le_dual_arm_screw_mpc_control
+  MPC 速度控制链路、灯泡式状态机、pan PID 覆盖版本、Gazebo 目标点标记。
+
+le_dual_arm_screw_planar_control
+  固定 pan 平面解析直控链路。
+
+le_dual_arm_screw_task_pose_control
+  grasp_center 完整 Pose 解析 IK + MoveIt joint target 链路。
+
+le_dual_arm_screw_control
+  兼容壳包。只保留旧 launch 名称并转发到新功能包。
+```
+
+## 编译
 
 ```bash
 cd ~/px4doublearm
 source /opt/ros/melodic/setup.bash
-source devel/setup.bash
-```
-
-编译：
-
-```bash
-cd ~/px4doublearm
 catkin_make
 source devel/setup.bash
 ```
 
-## 启动 Gazebo 仿真
+## Gazebo 仿真
 
-带 Gazebo UI：
-
-```bash
-roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch gui:=true
-```
-
-无 Gazebo UI：
+MPC 速度控制仿真：
 
 ```bash
-roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch gui:=false
+roslaunch le_dual_arm_screw_sim dual_arm_screw_held.launch \
+  gui:=true control_mode:=mpc_4dof lock_shoulder_pan:=false
 ```
 
-## 启动双臂 MPC 控制节点
-
-另开一个终端：
+MoveIt 位置轨迹仿真：
 
 ```bash
-cd ~/px4doublearm
-source /opt/ros/melodic/setup.bash
-source devel/setup.bash
-roslaunch le_dual_arm_screw_control doublearm_control.launch
+roslaunch le_dual_arm_screw_moveit_config gazebo_moveit_held.launch \
+  gui:=true rviz:=true
 ```
 
-## 控制状态
-
-State 0：保持初始状态。
+## MPC 控制链路
 
 ```bash
-rostopic pub -1 /mission_state std_msgs/Int32 "data: 0"
+roslaunch le_dual_arm_screw_mpc_control doublearm_screw_bulb_style.launch
 ```
 
-State 10：读取左右手动 Pose 话题，并用 MPC 持续跟踪。
+切换 State 1：
 
 ```bash
-rostopic pub -1 /mission_state std_msgs/Int32 "data: 10"
+rostopic pub -1 /mission_state std_msgs/Int32 "data: 1"
 ```
 
-## State 10 手动目标话题
-
-左臂：
-
-```text
-/doublearm_control/manual_left_pose
-```
-
-右臂：
-
-```text
-/doublearm_control/manual_right_pose
-```
-
-消息类型：
-
-```text
-geometry_msgs/PoseStamped
-```
-
-## 查看状态
-
-ready 状态：
+## 平面解析直控链路
 
 ```bash
-rostopic echo /doublearm_control/ready_state
+roslaunch le_dual_arm_screw_planar_control planar_direct_control.launch mode:=solve_pregrasp
 ```
 
-误差：
+## task-pose 解析 IK 链路
 
 ```bash
-rostopic echo /doublearm_control/error
+roslaunch le_dual_arm_screw_task_pose_control task_pose_control.launch mode:=capture_current
+roslaunch le_dual_arm_screw_task_pose_control task_pose_control.launch mode:=solve
+roslaunch le_dual_arm_screw_task_pose_control task_pose_control.launch mode:=plan
 ```
 
-误差数组顺序：
-
-```text
-[left_position_error_m,
- left_axis_error_deg,
- left_centerline_error_m,
- right_position_error_m,
- right_axis_error_deg,
- right_centerline_error_m]
-```
-
-## 查看控制输出
-
-左臂速度命令：
+直接给 MoveIt 末端 Pose 并执行：
 
 ```bash
-rostopic echo /left_arm/le_arm_controller/command
+rosrun le_dual_arm_screw_task_pose_control moveit_pose_goal.py \
+  --group left_arm \
+  --position 0.10 -0.10 0.24 \
+  --quat 0 0 0 1 \
+  --execute
 ```
 
-右臂速度命令：
+## 兼容旧命令
+
+旧命令仍可用，例如：
 
 ```bash
-rostopic echo /right_arm/le_arm_controller/command
+roslaunch le_dual_arm_screw_control doublearm_screw_bulb_style.launch
 ```
 
-命令顺序：
-
-```text
-[shoulder_pan, shoulder_lift, elbow, wrist_1]
-```
-
-腕部 roll 位置命令：
-
-```bash
-rostopic echo /left_arm/wrist_roll_controller/command
-rostopic echo /right_arm/wrist_roll_controller/command
-```
-
-## 当前 MPC 关键配置
-
-配置文件：
-
-```text
-src/le_dual_arm_screw_control/config/doublearm_control.yaml
-```
-
-当前关键参数：
-
-```yaml
-mpc_joint_speed_limit: 0.12
-mpc_disable_state_regularization: true
-```
-
-含义：
-
-```text
-mpc_joint_speed_limit
-  MPC 输出关节速度上限，单位 rad/s。
-
-mpc_disable_state_regularization
-  true 时关闭 MPC.py 中 st.T * Q * st 的关节姿态惩罚项。
-```
-
-## 详细命令
-
-更多常用命令见：
-
-```text
-src/le_dual_arm_screw_control/COMMON_COMMANDS.md
-```
-
+但新开发建议直接使用对应功能包。
