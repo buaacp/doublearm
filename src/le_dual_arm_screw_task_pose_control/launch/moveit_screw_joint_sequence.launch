@@ -6,7 +6,7 @@
   <arg name="dock_spacing" default="0.06"/>
   <arg name="branch" default="down"/>
   <arg name="screw_turns" default="2.0"/>
-  <arg name="screw_steps" default="0"/>
+  <arg name="screw_steps" default="4"/>
   <arg name="screw_duration" default="4.0"/>
   <arg name="screw_rate" default="20.0"/>
   <arg name="screw_direction" default="1.0"/>

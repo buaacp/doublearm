@@ -233,14 +233,15 @@ arrival_timeout:=10.0
 
 ```text
 PRE_DOCK 规划成功
-→ MoveIt execute 返回成功
+→ MoveIt 发送轨迹
 → /joint_states 中 10 个主臂关节误差连续 arrival_stable_time 小于 arrival_tolerance
 → PRE_DOCK STAGE_REACHED
 → DOCK 规划成功
-→ MoveIt execute 返回成功
+→ MoveIt 发送轨迹
 → /joint_states 中 10 个主臂关节误差连续 arrival_stable_time 小于 arrival_tolerance
 → DOCK STAGE_REACHED
 → SCREW_DIRECT 直接发布 wrist_roll 旋转关节命令
+→ wrist_roll 实测转够 screw_turns 并稳定
 → TASK_SEQUENCE_DONE
 ```
 
